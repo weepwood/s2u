@@ -51,7 +51,7 @@
                 上传应用图标
                 <input ref="iconInput" type="file" accept="image/png,image/jpeg,image/webp" aria-label="上传应用图标" @change="selectIcon" />
               </label>
-              <button type="button" @click="clearCustomIcon" :disabled="!icon">恢复内置/默认图标</button>
+              <button type="button" :disabled="!icon" @click="clearCustomIcon">恢复内置/默认图标</button>
               <small>PNG/JPEG/WebP · ≤ 1 MB · 本地处理</small>
             </div>
           </div>
@@ -148,12 +148,13 @@
             </button>
         </div>
         <div class="card-buttons">
-          <button type="button" @click="requestOpen(item.target)" :aria-label="'打开 ' + item.name">打开</button>
-          <button class="primary" type="button" @click="$emit('copy', item)" :aria-label="'复制 ' + item.name + ' 分享链接'">复制分享链接</button>
+          <button type="button" :aria-label="'打开 ' + item.name" @click="requestOpen(item.target)">打开</button>
+          <button class="primary" type="button" :aria-label="'复制 ' + item.name + ' 分享链接'" @click="$emit('copy', item)">复制分享链接</button>
         </div>
       </article>
     </TransitionGroup>
-    <EmptyState v-else class="empty-common" :kind="items.length ? 'search' : 'bookmark'"
+    <EmptyState
+v-else class="empty-common" :kind="items.length ? 'search' : 'bookmark'"
       :title="items.length ? '没有匹配的链接' : '还没有常用链接'">
       <template #actions>
         <BaseButton v-if="items.length" @click="search = ''; selectedTag = ''">清除筛选</BaseButton>
@@ -170,6 +171,7 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
+import { tagKey, indexTags, filterBookmarks } from '../domain/bookmarkView.js'
 import BaseButton from './ui/BaseButton.vue'
 import EmptyState from './ui/EmptyState.vue'
 import BaseInput from './ui/BaseInput.vue'
@@ -213,25 +215,14 @@ const search = ref('')
 const selectedTag = ref('')
 const view = ref('grid')
 const managedTag = ref(''), newTag = ref(''), tagError = ref('')
-const tagKey = value => String(value || '').toLowerCase()
-const availableTags = computed(() => {
-  const tags = new Map()
-  for (const item of props.items) for (const tag of item.tags || []) if (!tags.has(tagKey(tag))) tags.set(tagKey(tag),tag)
-  return [...tags.values()].sort((a,b)=>a.localeCompare(b,'zh'))
-})
-const tagCount = tag => props.items.filter(item=>(item.tags || []).some(value=>tagKey(value)===tagKey(tag))).length
+const tagIndex = computed(() => indexTags(props.items))
+const availableTags = computed(() => tagIndex.value.names)
+const tagCount = tag => tagIndex.value.count(tag)
 watch(availableTags, next => {
   if (selectedTag.value && !next.some(tag=>tagKey(tag)===tagKey(selectedTag.value))) selectedTag.value = ''
   if (managedTag.value && !next.some(tag=>tagKey(tag)===tagKey(managedTag.value))) { managedTag.value='';newTag.value='';tagError.value='' }
 })
-const visibleItems = computed(() => {
-  const terms = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
-  return props.items.filter(item => {
-    if (selectedTag.value && !(item.tags || []).some(tag=>tagKey(tag)===tagKey(selectedTag.value))) return false
-    const haystack = [item.name,item.target,...(item.tags || [])].join(' ').toLowerCase()
-    return terms.every(term=>haystack.includes(term))
-  })
-})
+const visibleItems = computed(() => filterBookmarks(props.items,search.value,selectedTag.value))
 function beginTagEdit() { newTag.value=managedTag.value;tagError.value='' }
 function submitTag(remove) {
   const name=managedTag.value, next=remove?'':newTag.value.trim()

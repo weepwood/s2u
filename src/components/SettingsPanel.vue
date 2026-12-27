@@ -9,7 +9,8 @@
       <p v-if="error || cloud.syncError.value" class="cloud-error" role="alert">{{ error || cloud.syncError.value }}</p>
       <Transition name="sync-panel">
     <section v-if="tab === 'connection'" key="connection" class="cloud-body">
-      <WorkspaceSelector :workspace="workspace" :profiles="profiles" :busy="busy || finding"
+      <WorkspaceSelector
+:workspace="workspace" :profiles="profiles" :busy="busy || finding"
         @switch="$emit('switch-workspace',$event)" @create="$emit('create-workspace',$event)" />
       <template v-if="!editing && cloud.cloudToken.value">
         <div class="cloud-account"><strong>{{ cloud.account.value || 'GitHub' }}</strong><span class="cloud-status" :data-status="cloud.syncStatus.value" role="status">{{ status }}</span></div>
@@ -21,7 +22,8 @@
           <button type="button" :disabled="busy" @click="editing = true; token = ''; gist = cloud.cloudGistId.value; mode = 'manual'">更换 Token / Gist</button>
           <button type="button" @click="disconnect">断开连接</button>
         </div>
-        <SyncConflictReview v-if="cloud.conflicts.value.length" :conflicts="cloud.conflicts.value" :busy="busy"
+        <SyncConflictReview
+v-if="cloud.conflicts.value.length" :conflicts="cloud.conflicts.value" :busy="busy"
           @resolve="resolve" @export="$emit('export-workspace')" />
       </template>
       <template v-else>

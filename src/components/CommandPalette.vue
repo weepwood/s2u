@@ -3,7 +3,8 @@
     <div class="command-shell">
       <header class="command-header">
         <label class="visually-hidden" for="command-search">搜索常用链接或历史记录</label>
-        <input id="command-search" ref="searchInput" v-model="query" type="search"
+        <input
+id="command-search" ref="searchInput" v-model="query" type="search"
           placeholder="搜索应用、网址或标签…" autocomplete="off"
           aria-label="搜索命令" aria-controls="command-results" aria-autocomplete="list"
           :aria-activedescendant="matches[selectedIndex] ? `command-item-${selectedIndex}` : undefined"
@@ -22,7 +23,8 @@
       </div>
       <div v-else id="command-results" class="command-results" role="listbox" aria-label="匹配的快捷操作">
         <EmptyState v-if="!matches.length" class="command-empty" compact title="没有找到匹配项" />
-        <button v-for="(item, index) in matches" :key="item.key" :id="`command-item-${index}`" type="button"
+        <button
+v-for="(item, index) in matches" :id="`command-item-${index}`" :key="item.key" type="button"
           role="option" :aria-selected="selectedIndex === index"
           :class="['command-item', { selected: selectedIndex === index }]"
           @pointerenter="selectedIndex = index" @click="activate(item)">

@@ -84,7 +84,7 @@
             {{ example.name }}
           </button>
         </div>
-        <button type="button" class="starter-chip template-trigger" @click="templateOpen = true" aria-haspopup="dialog">
+        <button type="button" class="starter-chip template-trigger" aria-haspopup="dialog" @click="templateOpen = true">
           <span class="starter-symbol" aria-hidden="true">＋</span>链接模板
         </button>
         <button type="button" class="starter-chip" aria-haspopup="dialog" @click="batch = ''">批量转换</button>
@@ -113,7 +113,7 @@
           </span>
         </div>
         <div class="preview-actions">
-          <button type="button" class="preview-open preview-qr" @click="$emit('qr', shareUrl)" aria-label="生成分享二维码">
+          <button type="button" class="preview-open preview-qr" aria-label="生成分享二维码" @click="$emit('qr', shareUrl)">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M3.5 3.5h6v6h-6zM14.5 3.5h6v6h-6zM3.5 14.5h6v6h-6zM14.5 14.5h2v2h-2zM19 14.5h1.5V16H19zM14.5 19H16v1.5h-1.5zM18 18h2.5v2.5H18z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
             </svg>

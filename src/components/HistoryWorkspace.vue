@@ -9,7 +9,8 @@
         <BaseButton @click="resetHistory(protection)">备份并重建历史</BaseButton>
       </template>
     </section>
-    <HistoryPanel v-else
+    <HistoryPanel
+v-else
       :history="history"
       :search-query="searchQuery"
       :common-links="commonLinks"
@@ -21,7 +22,8 @@
       @export="$emit('export')"
       @import-file="$emit('importFile', $event)"
     />
-    <HistoryFooter v-if="!protection.blocked.value"
+    <HistoryFooter
+v-if="!protection.blocked.value"
       :show-settings="showSettings"
       @clear="$emit('clear')"
       @toggle-settings="$emit('toggleSettings')"

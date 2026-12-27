@@ -4,6 +4,12 @@ import { extractShareTarget, encodeShareLink } from '../src/domain/linkCodec.js'
 import { convertLines } from '../src/domain/batchLinks.js'
 import { buildLauncherEntries, searchLauncher } from '../src/domain/launcherSearch.js'
 import { useCommonLinks } from '../src/composables/useCommonLinks.js'
+import { indexTags, filterBookmarks } from '../src/domain/bookmarkView.js'
+test('标签计数忽略大小写，支持多关键词组合筛选', () => {
+  const items = [{name:'A',target:'example.org',tags:['Work']},{name:'B',target:'example.com',tags:['work']}]
+  assert.equal(indexTags(items).count('WORK'),2)
+  assert.deepEqual(filterBookmarks(items,'org work','WORK'),[items[0]])
+})
 const base = 'https://s2u.example/tools'
 const link = encodeShareLink(base,'obsidian://open?file=笔记%20a+b')
 test('分享反解保留 Unicode、百分号和加号', () => assert.equal(extractShareTarget(link,base),'obsidian://open?file=笔记%20a+b'))

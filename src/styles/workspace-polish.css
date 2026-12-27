@@ -13,6 +13,11 @@
 .app-shell .url-input-panel .copy-btn:hover:not(:disabled) { box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 21%, transparent); }
 .app-shell .url-input-panel .field-message { margin: 0; min-height: 16px; }
 
+.app-shell .target-details { display:block; margin:6px 0; color:var(--card-text-soft); line-height:1.5; overflow-wrap:anywhere; }
+@media (pointer:coarse) {
+  .app-shell .url-input-panel .starter-chip { min-height:44px; }
+  .app-shell .url-input-panel .text-input { font-size:16px; }
+}
 .app-shell .starter-links {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
   gap: 8px 12px; margin-top: 2px;

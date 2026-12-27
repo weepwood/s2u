@@ -1,5 +1,6 @@
 <template>
-  <button ref="trigger" v-bind="$attrs" type="button" class="ui-select" :class="{'ui-select--compact':compact}" role="combobox"
+  <button
+ref="trigger" v-bind="$attrs" type="button" class="ui-select" :class="{'ui-select--compact':compact}" role="combobox"
     aria-haspopup="listbox" :aria-expanded="open" :aria-controls="open ? listId : undefined" :aria-activedescendant="open ? listId+'-'+active : undefined"
     :disabled="disabled" @click="toggle" @keydown="keys" @blur="blur">
     <span>{{ options.find(o=>o.value===modelValue)?.label || '请选择' }}</span>
@@ -7,7 +8,8 @@
   </button>
   <Teleport v-if="open && host" :to="host">
     <div :id="listId" ref="menu" class="ui-select-menu" role="listbox" aria-label="可选项" :style="position" @mousedown.prevent>
-      <div v-for="(option,i) in options" :id="listId+'-'+i" :key="option.value" role="option" :data-value="option.value"
+      <div
+v-for="(option,i) in options" :id="listId+'-'+i" :key="option.value" role="option" :data-value="option.value"
         :aria-selected="option.value===modelValue" :class="{'is-active':i===active}" @pointermove="active=i" @click="choose(i)">
         <span>{{ option.label }}</span><span v-if="option.value===modelValue" aria-hidden="true">✓</span>
       </div>

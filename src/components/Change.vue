@@ -16,7 +16,8 @@
       </a>
 
       <div class="header-actions">
-        <button v-if="!showCloseMsg"
+        <button
+v-if="!showCloseMsg"
           type="button"
           class="launch-trigger"
           aria-label="打开快捷启动命令面板"
@@ -39,9 +40,10 @@
           </svg>
           <span>GitHub</span>
         </a>
-        <button ref="helpTrigger" type="button" class="shortcut-help-trigger"
-          @pointerenter="warmShortcutHelp" @focus="warmShortcutHelp"
-          aria-label="查看快捷键" title="查看键盘快捷键（?）" @click="helpOpen = true">
+        <button
+ref="helpTrigger" type="button" class="shortcut-help-trigger"
+          aria-label="查看快捷键" title="查看键盘快捷键（?）"
+          @pointerenter="warmShortcutHelp" @focus="warmShortcutHelp" @click="helpOpen = true">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" />
             <path d="M9.6 9a2.6 2.6 0 1 1 4.4 1.9c-1.2 1-2 1.4-2 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
@@ -121,9 +123,10 @@
             @cancel="cancelClose"
           />
 
-          <component :is="HistoryWorkspace" :protection="historyStore"
-            v-else-if="activePanel === 'history'"
+          <component
+:is="HistoryWorkspace" v-else-if="activePanel === 'history'"
             key="history"
+            :protection="historyStore"
             :history="history"
             :search-query="searchQuery"
             :common-links="commonLinks"
@@ -146,7 +149,8 @@
             role="tabpanel"
             aria-labelledby="common-tab"
           >
-            <component :is="CommonLinksPanel"
+            <component
+:is="CommonLinksPanel"
               ref="commonPanel"
               :items="commonLinks"
               @save="saveCommonLink"
@@ -182,17 +186,19 @@
       </div>
     </section>
 
-    <component :is="SettingsPanel" v-if="showSettings" :cloud="cloud" :workspace-preview="workspacePreview" :workspace="workspace.id" :profiles="workspaceProfiles" @close="closeSyncSettings"
+    <component
+:is="SettingsPanel" v-if="showSettings" :cloud="cloud" :workspace-preview="workspacePreview" :workspace="workspace.id" :profiles="workspaceProfiles" @close="closeSyncSettings"
       @switch-workspace="switchWorkspace" @create-workspace="addWorkspace"
       @export-workspace="exportWorkspace" @preview-workspace="previewWorkspace" @restore-workspace="restoreWorkspace"
       @cancel-workspace="clearWorkspacePreview" @export-before-restore="exportBeforeRestore" @export-before-conflict="exportBeforeConflict"
       @connect="connectGist" @sync="syncGist" @disconnect="disconnectGist"
       @export-backup="exportGistRecovery" @export-bundle="exportGistBundle" @restore="restoreGistRecovery" @test="testGistConnection" />
-    <component :is="CommandPalette" v-if="commandPaletteOpen" :common-links="commonLinks" :history="history"
+    <component
+:is="CommandPalette" v-if="commandPaletteOpen" :common-links="commonLinks" :history="history"
       @close="commandPaletteOpen = false" @open="openCommonLink" @copy="copyCommonRaw" />
     <component :is="QrShareDialog" v-if="qrShareUrl" :share-url="qrShareUrl" @close="qrShareUrl = ''" />
     <component :is="ShortcutHelp" v-if="helpOpen" @close="closeHelp" />
-    <Toast :message="toast.message" :type="toast.type" :duration="toast.duration" :key="toast.key" />
+    <Toast :key="toast.key" :message="toast.message" :type="toast.type" :duration="toast.duration" />
   </main>
 </template>
 

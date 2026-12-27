@@ -43,7 +43,8 @@
       </template>
       <span v-if="feedback" role="status">{{ feedback }}</span>
     </div>
-    <EmptyState v-if="visibleHistory.length === 0" class="empty-state" :kind="history.length ? 'search' : 'history'"
+    <EmptyState
+v-if="visibleHistory.length === 0" class="empty-state" :kind="history.length ? 'search' : 'history'"
       :title="history.length ? '没有找到匹配记录' : '还没有创建过链接'" :description="history.length ? '' : '复制链接后自动保存。'">
       <template v-if="history.length || searchQuery" #actions><BaseButton @click="clearFilters">清除搜索</BaseButton></template>
     </EmptyState>
@@ -80,7 +81,8 @@
         </button>
 
         <div v-if="!selecting" class="history-actions">
-        <button type="button" class="history-bookmark" :aria-label="isBookmarked(item.scheme) ? '已收藏 ' + item.scheme : '收藏 ' + item.scheme"
+        <button
+type="button" class="history-bookmark" :aria-label="isBookmarked(item.scheme) ? '已收藏 ' + item.scheme : '收藏 ' + item.scheme"
           :title="isBookmarked(item.scheme) ? '已在常用链接中' : '添加到常用链接'"
           :disabled="isBookmarked(item.scheme)" @click="beginBookmark(item.scheme)">
           <svg viewBox="0 0 24 24" :fill="isBookmarked(item.scheme) ? 'currentColor' : 'none'" aria-hidden="true"><path d="M12 3.5 14.7 9l6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
