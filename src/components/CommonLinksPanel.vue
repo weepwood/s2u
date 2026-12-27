@@ -20,9 +20,7 @@
             <h3 id="common-editor-title">{{ editingId ? '编辑常用链接' : '添加常用链接' }}</h3>
           </div>
           <button class="dialog-close" type="button" aria-label="关闭弹窗" @click="cancelEdit">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M6 6 18 18M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-            </svg>
+            <XIcon aria-hidden="true" :stroke-width="1.8" />
           </button>
         </header>
         <div class="editor-fields">
@@ -90,10 +88,10 @@
         <button type="button" class="quiet-tool disclosure" :aria-expanded="backupOpen" aria-controls="bookmark-backup" @click="backupOpen = !backupOpen">备份</button>
       <div class="common-view-toggle" role="group" aria-label="收藏显示方式">
         <button type="button" :aria-pressed="view === 'grid'" aria-label="网格视图" title="网格视图" @click="view = 'grid'">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="4" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.7"/><rect x="4" y="14" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="14" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.7"/></svg>
+          <LayoutGridIcon aria-hidden="true" :stroke-width="1.8" />
         </button>
         <button type="button" :aria-pressed="view === 'list'" aria-label="列表视图" title="列表视图" @click="view = 'list'">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <ListIcon aria-hidden="true" :stroke-width="1.8" />
         </button>
       </div>
     </div>
@@ -139,13 +137,13 @@
         </div>
         <div class="card-actions" role="group" :aria-label="'管理 ' + item.name">
           <button type="button" :aria-label="'复制 ' + item.name + ' 原始链接'" title="复制原始链接" @click="$emit('copy-raw', item.target)">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="1.7"/></svg>
+              <CopyIcon aria-hidden="true" :stroke-width="1.8" />
             </button>
             <button type="button" :aria-label="'编辑 ' + item.name" title="编辑" @click="beginEdit(item)">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m4 16 11-11 4 4L8 20H4v-4Zm9-9 4 4" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+              <PencilIcon aria-hidden="true" :stroke-width="1.8" />
             </button>
             <button type="button" :aria-label="'删除 ' + item.name" title="删除" @click="removeItem(item)">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+              <Trash2Icon aria-hidden="true" :stroke-width="1.8" />
             </button>
         </div>
         <div class="card-buttons">
@@ -171,6 +169,7 @@ v-else class="empty-common" :kind="items.length ? 'search' : 'bookmark'"
 </template>
 
 <script setup>
+import { Copy as CopyIcon, LayoutGrid as LayoutGridIcon, List as ListIcon, Pencil as PencilIcon, Trash2 as Trash2Icon, X as XIcon } from '@lucide/vue'
 import { ref, computed, watch } from 'vue'
 import { tagKey, indexTags, filterBookmarks } from '../domain/bookmarkView.js'
 import BaseButton from './ui/BaseButton.vue'

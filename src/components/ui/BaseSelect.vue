@@ -4,7 +4,7 @@ ref="trigger" v-bind="$attrs" type="button" class="ui-select" :class="{'ui-selec
     aria-haspopup="listbox" :aria-expanded="open" :aria-controls="open ? listId : undefined" :aria-activedescendant="open ? listId+'-'+active : undefined"
     :disabled="disabled" @click="toggle" @keydown="keys" @blur="blur">
     <span>{{ options.find(o=>o.value===modelValue)?.label || '请选择' }}</span>
-    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <ChevronDownIcon aria-hidden="true" :stroke-width="1.8" />
   </button>
   <Teleport v-if="open && host" :to="host">
     <div :id="listId" ref="menu" class="ui-select-menu" role="listbox" aria-label="可选项" :style="position" @mousedown.prevent>
@@ -17,6 +17,7 @@ v-for="(option,i) in options" :id="listId+'-'+i" :key="option.value" role="optio
   </Teleport>
 </template>
 <script setup>
+import { ChevronDown as ChevronDownIcon } from '@lucide/vue'
 import { ref, useId, nextTick, watch, onBeforeUnmount } from 'vue'
 defineOptions({inheritAttrs:false})
 const props=defineProps({modelValue:{type:[String,Number],default:''},options:{type:Array,required:true},disabled:Boolean,compact:Boolean})

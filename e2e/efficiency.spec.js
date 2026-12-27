@@ -38,14 +38,12 @@ test('保护模式需确认才能重建',async ({page}) => {
   await expect(page.getByText('还没有创建过链接')).toBeVisible()
   expect(await page.evaluate(() => Object.values(localStorage).includes('{bad'))).toBe(true)
 })
-test('窄屏批量转换和反解',async ({page}) => {
+test('窄屏单链接反解，拒绝拼接多行地址',async ({page}) => {
   await page.setViewportSize({width:320,height:640}); await page.goto('/')
   await page.locator('#url').evaluate(input => input.dispatchEvent(Object.assign(new Event('paste',{cancelable:true,bubbles:true}),{clipboardData:{getData:()=>location.origin+'/#target=weixin%3A%2F%2Fopen'}})))
   await expect(page.locator('#url')).toHaveValue('weixin://open')
-  await page.getByText('批量转换',{exact:true}).click()
-  await page.locator('#batch-source').fill('example.com\nfile:///bad\nweixin://open')
-  await expect(page.getByText(/第 2 行无效/)).toBeVisible()
-  await page.getByText('复制全部有效链接').click()
-  expect(await page.evaluate(() => window.copied.split('\n').length)).toBe(2)
+  await page.locator('#url').evaluate(input => input.dispatchEvent(Object.assign(new Event('paste',{cancelable:true,bubbles:true}),{clipboardData:{getData:()=> 'example.com\nweixin://open'}})))
+  await expect(page.getByText('请一次粘贴一个链接')).toBeVisible()
+  await expect(page.locator('#url')).toHaveValue('weixin://open')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
 })

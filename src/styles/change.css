@@ -46,7 +46,7 @@
 .app-shell .brand-copy strong { font-size: 16px; font-weight: 650; color: var(--card-text); line-height: 1.3; letter-spacing: -.02em; white-space: nowrap; }
 
 .app-shell .header-actions { display: flex; align-items: center; gap: 6px; flex: none; }
-.app-shell .header-actions :is(.github-link, .theme-toggle, .shortcut-help-trigger, .launch-trigger, .cloud-trigger) {
+.app-shell .header-actions :is(.github-link, .theme-toggle, .shortcut-help-trigger, .cloud-trigger) {
   width: var(--header-control-size); min-width: var(--header-control-size);
   height: var(--header-control-size); min-height: var(--header-control-size);
   padding: 0; display: inline-grid; place-items: center; border: 1px solid var(--hairline);
@@ -59,7 +59,7 @@
   box-shadow: none;
   background: transparent;
 }
-.app-shell .header-actions :is(.github-link, .theme-toggle, .shortcut-help-trigger, .launch-trigger, .cloud-trigger):hover {
+.app-shell .header-actions :is(.github-link, .theme-toggle, .shortcut-help-trigger, .cloud-trigger):hover {
   border-color: var(--hairline-strong); color: var(--card-text); background: var(--surface-hover); transform: none;
 }
 .app-shell .github-link { text-decoration: none; }
@@ -67,18 +67,9 @@
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
   clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
-.app-shell .header-actions :is(.github-link, .shortcut-help-trigger, .launch-trigger, .cloud-trigger) svg,
+.app-shell .header-actions :is(.github-link, .shortcut-help-trigger, .cloud-trigger) svg,
 .app-shell .header-actions .theme-toggle .icon-wrap svg { width: 16px; height: 16px; }
 .app-shell .header-actions .theme-toggle .icon-wrap { width: 24px; height: 24px; border-radius: 7px; background: transparent; }
-.app-shell .header-actions .launch-trigger {
-  display: inline-flex; justify-content: center; gap: 9px; width: auto; padding: 0 10px;
-  border-color: var(--hairline-strong); font: inherit; font-size: 12px; font-weight: 650;
-}
-.app-shell .header-actions .launch-trigger svg { color: var(--accent); }
-.app-shell .header-actions .launch-trigger kbd {
-  padding: 3px 6px; border-radius: 6px; background: var(--surface-soft);
-  color: var(--card-text-muted); font-size: 10px; font-family: inherit; font-weight: 650; white-space: nowrap;
-}
 
 .app-shell .workspace {
   width: min(var(--workspace-max-width), 100%);
@@ -146,14 +137,11 @@
   .app-shell .mode-tabs { background: var(--surface-soft); }
 }
 @media (max-width: 760px) {
-  .app-shell .header-actions .launch-trigger kbd { display: none; }
 }
 @media (max-width: 640px) {
   .app-shell { padding: 16px 14px 28px; overflow-y: auto; --glass-blur: 14px; --control-blur: 8px; }
   .app-shell .workspace { margin-top: 28px; }
   .app-shell .content-card { --panel-pad-block: 20px; --panel-pad-inline: 16px; min-height: 230px; border-radius: 19px; }
-  .app-shell .header-actions .launch-trigger { width: var(--header-control-size); padding: 0; }
-  .app-shell .header-actions .launch-trigger span { display: none; }
   .app-shell .mode-tabs { gap: 0; }
   .app-shell .mode-tabs button { min-height: 41px; }
 }

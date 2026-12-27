@@ -18,15 +18,11 @@
       <BaseButton v-if="history.length" :aria-pressed="selecting" @click="selecting = !selecting">{{ selecting ? '退出多选' : '多选' }}</BaseButton>
       <div v-if="!selecting" class="panel-toolbar-actions" aria-label="历史记录导入导出">
       <button class="action-btn" type="button" @click="$emit('export')">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+        <DownloadIcon aria-hidden="true" :stroke-width="1.8" />
         导出
       </button>
       <button class="action-btn" type="button" @click="triggerImport">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M12 15V3m0 0 4 4m-4-4L8 7M5 19h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+        <UploadIcon aria-hidden="true" :stroke-width="1.8" />
         导入
       </button>
         <input ref="importInput" type="file" accept=".json,application/json" class="control-visually-hidden" tabindex="-1" aria-label="导入历史记录文件" @change="$emit('importFile', $event)" />
@@ -64,9 +60,7 @@ v-if="visibleHistory.length === 0" class="empty-state" :kind="history.length ? '
           @click="selectItem(item.scheme)"
         >
           <span class="scheme-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none">
-              <path d="M8.5 15.5 15.5 8.5M7 10H5.75A3.75 3.75 0 0 0 2 13.75v2.5A3.75 3.75 0 0 0 5.75 20h2.5A3.75 3.75 0 0 0 12 16.25V15m0-6V7.75A3.75 3.75 0 0 1 15.75 4h2.5A3.75 3.75 0 0 1 22 7.75v2.5A3.75 3.75 0 0 1 18.25 14H17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-            </svg>
+            <Link2Icon aria-hidden="true" :stroke-width="1.8" />
           </span>
           <span class="history-content">
             <strong>{{ item.scheme }}</strong>
@@ -77,9 +71,7 @@ v-if="visibleHistory.length === 0" class="empty-state" :kind="history.length ? '
             </span>
           </span>
           <span class="open-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none">
-              <path d="M8 16 16 8M9 8h7v7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
+            <ArrowUpRightIcon aria-hidden="true" :stroke-width="1.8" />
           </span>
         </button>
 
@@ -88,7 +80,7 @@ v-if="visibleHistory.length === 0" class="empty-state" :kind="history.length ? '
 type="button" class="history-bookmark" :aria-label="isBookmarked(item.scheme) ? '已收藏 ' + item.scheme : '收藏 ' + item.scheme"
           :title="isBookmarked(item.scheme) ? '已在常用链接中' : '添加到常用链接'"
           :disabled="isBookmarked(item.scheme)" @click="beginBookmark(item.scheme)">
-          <svg viewBox="0 0 24 24" :fill="isBookmarked(item.scheme) ? 'currentColor' : 'none'" aria-hidden="true"><path d="M12 3.5 14.7 9l6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <StarIcon :fill="isBookmarked(item.scheme) ? 'currentColor' : 'none'" aria-hidden="true" :stroke-width="1.8" />
         </button>
         <button
           type="button"
@@ -97,9 +89,7 @@ type="button" class="history-bookmark" :aria-label="isBookmarked(item.scheme) ? 
           :aria-label="`删除 ${item.scheme}`"
           @click="$emit('delete', item.scheme)"
         >
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v5M14 11v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+          <Trash2Icon aria-hidden="true" :stroke-width="1.8" />
         </button>
         </div>
       </article>
@@ -126,6 +116,7 @@ type="button" class="history-bookmark" :aria-label="isBookmarked(item.scheme) ? 
 </template>
 
 <script setup>
+import { ArrowUpRight as ArrowUpRightIcon, Download as DownloadIcon, Link2 as Link2Icon, Star as StarIcon, Trash2 as Trash2Icon, Upload as UploadIcon } from '@lucide/vue'
 import { ref, computed, watch, nextTick } from 'vue'
 import { normalizeTarget } from '../domain/linkCodec.js'
 import { historyProtocol, selectHistoryView, groupHistoryByDay, historyBookmarkName } from '../domain/historyView.js'

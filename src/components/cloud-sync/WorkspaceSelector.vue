@@ -29,10 +29,10 @@ const selected=ref(props.workspace),login=ref('')
 const label=computed(()=>props.workspace==='legacy'?'原工作区':props.workspace.startsWith('account:')?'@'+props.workspace.slice(8):'不可用')
 </script>
 <style scoped>
-.workspace-selector { border:1px solid var(--hairline); border-radius:var(--radius-control); padding:12px; background:var(--surface-soft); display:grid; gap:8px; min-width:0; }
-.workspace-row { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.workspace-selector { border:1px solid var(--hairline); border-radius:var(--radius-control); padding:14px; background:var(--surface-soft); display:grid; gap:8px; min-width:0; }
+.workspace-row { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 12px; }
 .workspace-current { color:var(--card-text-muted); overflow-wrap:anywhere; }
-.workspace-selector summary { cursor:pointer; color:var(--accent); font-size:12px; }
+.workspace-selector summary { padding-block:5px; cursor:pointer; color:var(--accent); font-size:12px; }
 .workspace-fields { display:grid; gap:8px; margin-top:10px; }
 .workspace-fields p { margin:0; color:var(--card-text-muted); font-size:12px; line-height:1.6; }
 </style>

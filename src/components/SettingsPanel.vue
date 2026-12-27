@@ -2,7 +2,7 @@
   <BaseDialog ref="dialog" class="cloud-dialog" aria-labelledby="sync-title" @close="$emit('close')">
     <header class="cloud-head">
       <div><h2 id="sync-title">云端同步</h2><span>GitHub Gist</span></div>
-      <button type="button" class="cloud-close" aria-label="关闭云端同步" @click="dialog.close()"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <button type="button" class="cloud-close" aria-label="关闭云端同步" @click="dialog.close()"><XIcon aria-hidden="true" :stroke-width="1.8" /></button>
     </header>
     <SegmentedTabs class="cloud-tabs" label="同步管理" :items="tabs" :model-value="tab" @update:model-value="switchTab" />
     <div ref="scrollArea" class="cloud-scroll" :data-direction="direction">
@@ -126,6 +126,7 @@ v-if="cloud.conflicts.value.length" :conflicts="cloud.conflicts.value" :busy="bu
   </BaseDialog>
 </template>
 <script setup>
+import { X as XIcon } from '@lucide/vue'
 import { ref, computed } from 'vue'
 import BaseDialog from './ui/BaseDialog.vue'
 import BaseButton from './ui/BaseButton.vue'
@@ -183,9 +184,10 @@ async function loadVersions() { try { await cloud.loadRevisions() } catch (e) { 
 .cloud-dialog { box-sizing:border-box; width:min(540px,calc(100vw - 24px)); height:min(620px,calc(100vh - 32px)); height:min(620px,calc(100dvh - 32px)); max-width:none; max-height:none; margin:auto; padding:var(--dialog-padding); overflow:hidden; }
 .cloud-dialog[open] { display:grid; grid-template-rows:auto auto minmax(0,1fr); gap:16px; }
 .cloud-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0; }
+.cloud-head > div { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 10px; }
 .cloud-head h2 { margin:0; font-size:21px; letter-spacing:-.025em; }.cloud-head span { font-size:12px; color:var(--card-text-muted); }
 .cloud-dialog :is(button,input) { font:inherit; color:inherit; }
-.cloud-dialog button,.cloud-actions a { min-height:var(--dialog-action-height); box-sizing:border-box; border:1px solid var(--hairline); border-radius:var(--radius-control); padding:7px 12px; background:var(--surface-elevated); font-size:13px; cursor:pointer; }
+.cloud-dialog button,.cloud-actions a { min-height:var(--dialog-action-height); box-sizing:border-box; border:1px solid var(--hairline); border-radius:var(--radius-control); padding:8px 14px; line-height:1.45; background:var(--surface-elevated); font-size:13px; cursor:pointer; }
 .cloud-dialog button:hover:not(:disabled) { background:var(--surface-hover); }.cloud-dialog button:disabled { opacity:.5; cursor:not-allowed; }
 .cloud-dialog .cloud-close { width:34px; height:34px; min-height:34px; padding:0; font-size:23px; line-height:1; }
 .cloud-tabs { position:relative; isolation:isolate; overflow:hidden; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; padding:var(--tab-padding); border:1px solid var(--hairline); border-radius:var(--radius-navigation); background:var(--glass-navigation); }
@@ -201,14 +203,19 @@ async function loadVersions() { try { await cloud.loadRevisions() } catch (e) { 
 .sync-panel-leave-active { position:absolute; inset:3px 5px auto 3px; pointer-events:none; transition:opacity 120ms ease-in,transform var(--motion-fast) ease-in; }
 .sync-panel-enter-from { opacity:0; transform:translateX(var(--sync-enter-x)); }
 .sync-panel-leave-to { opacity:0; transform:translateX(var(--sync-leave-x)); }
-.cloud-body { display:grid; gap:13px; font-size:13px; min-width:0; }.cloud-label,.cloud-account,.cloud-option,.cloud-backup { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.cloud-body { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; line-height:1.55; font-size:13px; min-width:0; }.cloud-label,.cloud-account,.cloud-option,.cloud-backup { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
 .cloud-label a,.cloud-actions a { color:var(--accent); text-decoration:none; }
 .cloud-body input:not([type=checkbox]) { box-sizing:border-box; width:100%; min-width:0; min-height:var(--dialog-field-height); background:var(--surface-elevated); border:1px solid var(--hairline); border-radius:12px; padding:0 12px; font-size:14px; }
+.cloud-label label,.cloud-option label { font-weight:600; }
+.cloud-label a { padding:6px 8px; border-radius:8px; font-size:12px; }
+.cloud-label a:hover { background:var(--accent-soft); }
+.cloud-body #gist-token-note { margin-top:-6px; }
 .cloud-option input { accent-color:var(--accent); width:18px; height:18px; }
 .cloud-note,.cloud-error { margin:0; font-size:12px; line-height:1.6; overflow-wrap:anywhere; color:var(--card-text-muted); }.cloud-error { color:var(--danger); margin-bottom:12px; }
 .cloud-status { color:var(--card-text-muted); font-size:12px; }.cloud-status[data-status=connected] { color:var(--success); }
 .cloud-details { display:grid; grid-template-columns:auto minmax(0,1fr); gap:9px 14px; margin:0; padding:14px; background:var(--surface-soft); border-radius:12px; }.cloud-details dt { color:var(--card-text-muted); }.cloud-details dd { margin:0; overflow-wrap:anywhere; text-align:right; }
-.cloud-actions { display:flex; flex-wrap:wrap; gap:6px; }.cloud-dialog .cloud-primary { background:var(--accent); border-color:var(--accent); color:var(--on-accent,#fff); min-height:var(--dialog-action-height); }.cloud-dialog .cloud-primary:hover:not(:disabled) { background:var(--accent-hover); }
+.cloud-actions { display:grid; width:100%; grid-template-columns:repeat(auto-fit,minmax(min(100%,156px),1fr)); gap:8px; }
+.cloud-actions > :is(a,button) { display:flex; align-items:center; justify-content:center; text-align:center; min-width:0; }.cloud-dialog .cloud-primary { background:var(--accent); border-color:var(--accent); color:var(--on-accent,#fff); min-height:var(--dialog-action-height); }.cloud-dialog .cloud-primary:hover:not(:disabled) { background:var(--accent-hover); }
 .cloud-divider { height:1px; background:var(--hairline); }.cloud-backup { padding:10px; background:var(--surface-soft); border-radius:10px; }
 .token-guide { border:1px solid var(--hairline); border-radius:12px; background:var(--surface-soft); min-width:0; }
 .token-guide summary { cursor:pointer; padding:11px 12px; color:var(--card-text-soft); font-size:12px; font-weight:650; }
@@ -222,7 +229,7 @@ async function loadVersions() { try { await cloud.loadRevisions() } catch (e) { 
 .token-guide-permission strong { color:var(--accent); }
 .token-guide-divider { height:1px; background:var(--hairline); margin-block:2px; }
 .cloud-dialog :is(button,input,a,summary):focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-@media(max-width:420px) { .cloud-dialog { padding:16px; } .cloud-actions button { font-size:12px; } }
+@media(max-width:420px) { .cloud-dialog { padding:16px; } .cloud-actions :is(a,button) { min-height:44px; } .cloud-dialog[open] { gap:12px; } .cloud-label { gap:4px; } .cloud-label a { padding-inline:4px; } }
 .workspace-file { display:none; }
 .workspace-restore-preview { display:grid; gap:10px; min-width:0; overflow-wrap:anywhere; }
 .workspace-restore-preview .cloud-details { width:100%; box-sizing:border-box; }

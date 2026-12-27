@@ -7,30 +7,24 @@
         aria-haspopup="dialog"
         @click="$emit('toggleSettings', $event)"
       >
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M9.5 4.5 10 3h4l.5 1.5 1.7.7 1.4-.7 2 2-.7 1.4.7 1.7L21 10v4l-1.4.4-.7 1.7.7 1.4-2 2-1.4-.7-1.7.7L14 21h-4l-.5-1.5-1.7-.7-1.4.7-2-2 .7-1.4-.7-1.7L3 14v-4l1.4-.4.7-1.7-.7-1.4 2-2 1.4.7 1.7-.7Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-          <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/>
-        </svg>
+        <CloudIcon aria-hidden="true" :stroke-width="1.8" />
         云端同步
       </button>
       <button type="button" class="danger-action" @click="$emit('clear')">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v5M14 11v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+        <Trash2Icon aria-hidden="true" :stroke-width="1.8" />
         清空
       </button>
     </div>
 
     <p>
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M7 10V8a5 5 0 0 1 10 0v2m-9 0h8a2 2 0 0 1 2 2v7H6v-7a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-      </svg>
+      <LockKeyholeIcon aria-hidden="true" :stroke-width="1.8" />
       默认本机保存，云端同步可选。
     </p>
   </footer>
 </template>
 
 <script setup>
+import { Cloud as CloudIcon, LockKeyhole as LockKeyholeIcon, Trash2 as Trash2Icon } from '@lucide/vue'
 defineProps({
   showSettings: { type: Boolean, default: false },
 })
@@ -55,7 +49,7 @@ defineEmits(['clear', 'toggleSettings'])
 
 .footer-actions button {
   min-height: 36px;
-  padding: 0 11px;
+  padding: 6px 14px;
   display: inline-flex;
   align-items: center;
   gap: 7px;

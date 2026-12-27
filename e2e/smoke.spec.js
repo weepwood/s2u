@@ -120,27 +120,6 @@ test('真实断网后的异步页面可退出，联网后不自动刷新或丢�
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 
-test('慢速模板加载交接焦点，关闭后恢复到原入口', async ({ page }) => {
-  let release
-  const gate = new Promise(resolve => { release = resolve })
-  await page.route('**/assets/LinkTemplateDialog-*.js', async route => {
-    await gate
-    await route.continue()
-  })
-  try {
-    await page.goto('/')
-    const trigger = page.getByRole('button', { name: '链接模板', exact: true })
-    await trigger.click()
-    await expect(page.getByRole('dialog', { name: '加载链接模板' })).toBeVisible()
-    release()
-    const dialog = page.getByRole('dialog', { name: '链接模板', exact: true })
-    await expect(dialog).toBeVisible()
-    await dialog.getByRole('button', { name: '取消', exact: true }).click()
-    await expect(dialog).toHaveCount(0)
-    await expect(trigger).toBeFocused()
-  } finally { release() }
-})
-
 test('危险协议必须被拒绝且不得写入历史记录', async ({ page }) => {
   await page.goto('/')
   await page.locator('#url').fill('javascript:alert(1)')
@@ -763,80 +742,6 @@ test('删除筛选标签最后一条收藏时自动返回全部列表', async ({
   await expect(page.getByRole('button', { name: '唯一标签', exact: true })).toHaveCount(0)
 })
 
-test('Ctrl+K 命令面板支持搜索与键盘导航，并在 Esc 关闭后恢复主界面', async ({ page }) => {
-  await page.goto('/')
-  await page.keyboard.press('Control+k')
-  const dialog = page.getByRole('dialog', { name: '快捷启动命令面板' })
-  await expect(dialog).toBeVisible()
-  await dialog.getByRole('searchbox', { name: '搜索命令' }).fill('Obsidian')
-  await expect(dialog.getByRole('option')).toHaveCount(1)
-  await expect(dialog.getByRole('option').first()).toContainText('Obsidian')
-  await page.keyboard.press('Escape')
-  await expect(dialog).not.toBeVisible()
-})
-
-test('命令面板未知自定义协议先确认，不会立即打开', async ({ page }) => {
-  await page.goto('/')
-  await page.evaluate(() => localStorage.setItem('s2u_common_links_v1', JSON.stringify({
-    version: 1, items: [{ id: 'unsafe-but-valid', name: '测试未知应用', target: 'exampleapp://launch' }],
-  })))
-  await page.reload()
-  await page.keyboard.press('Control+k')
-  const dialog = page.getByRole('dialog', { name: '快捷启动命令面板' })
-  await dialog.getByRole('searchbox', { name: '搜索命令' }).fill('测试未知应用')
-  await page.keyboard.press('Enter')
-  await expect(dialog.getByText('确认打开未知应用协议？')).toBeVisible()
-  await dialog.getByRole('button', { name: '返回' }).click()
-  await expect(dialog.getByRole('option').first()).toContainText('测试未知应用')
-})
-
-test('命令面板方向键移动时更新辅助技术的选中项', async ({ page }) => {
-  await page.goto('/')
-  await page.keyboard.press('Control+k')
-  const dialog = page.getByRole('dialog', { name: '快捷启动命令面板' })
-  const input = dialog.getByRole('searchbox', { name: '搜索命令' })
-  await expect(input).toHaveAttribute('aria-activedescendant', 'command-item-0')
-  await input.press('ArrowDown')
-  await expect(input).toHaveAttribute('aria-activedescendant', 'command-item-1')
-  await expect(dialog.getByRole('option').nth(1)).toHaveAttribute('aria-selected', 'true')
-  await input.press('ArrowUp')
-  await expect(input).toHaveAttribute('aria-activedescendant', 'command-item-0')
-})
-
-test('命令面板按标签多关键词和来源筛选，外壳稳定并恢复焦点',async({page})=>{
-  await page.addInitScript(()=>{
-    localStorage.setItem('s2u_common_links_v1',JSON.stringify({version:1,items:[
-      {id:'editor',name:'Visual Studio Code',target:'vscode://',tags:['开发']},
-      {id:'notes',name:'Obsidian',target:'obsidian://',tags:['笔记']}
-    ]}))
-    localStorage.setItem('scheme_history',JSON.stringify({format:'s2u-history',version:2,records:[{scheme:'https://history.example/',count:1,recently:1000,updatedAt:1000}],tombstones:[]}))
-  })
-  await page.setViewportSize({width:320,height:740})
-  await page.emulateMedia({reducedMotion:'reduce'})
-  await page.goto('/')
-  const trigger=page.getByRole('button',{name:'打开快捷启动命令面板'})
-  await trigger.click()
-  const dialog=page.getByRole('dialog',{name:'快捷启动命令面板'})
-  const input=dialog.getByRole('searchbox',{name:'搜索命令'})
-  await expect(input).toBeFocused()
-  const before=await dialog.boundingBox()
-  await input.fill('visual 开发')
-  await expect(dialog.getByRole('option')).toHaveCount(1)
-  await expect(dialog.getByRole('option').first()).toContainText('Visual Studio Code')
-  await input.fill('')
-  await dialog.getByRole('button',{name:'历史记录',exact:true}).click()
-  await expect(dialog.getByRole('option')).toHaveCount(1)
-  await expect(dialog.getByRole('option').first()).toContainText('https://history.example/')
-  await input.fill('missing')
-  await expect(dialog.getByText('没有找到匹配项')).toBeVisible()
-  const after=await dialog.boundingBox()
-  expect(Math.abs(before.height-after.height)).toBeLessThan(1)
-  expect(Math.abs(before.y-after.y)).toBeLessThan(1)
-  await page.keyboard.press('Escape')
-  await expect(dialog).toHaveCount(0)
-  await expect(trigger).toBeFocused()
-})
-
 test('二维码分享本地生成，保留特殊字符分享链接，并能关闭弹窗', async ({ page }) => {
   await page.goto('/')
   await page.getByLabel('网址或 URL Scheme', { exact: true }).fill('obsidian://open?vault=笔记&file=A%20B')
@@ -909,43 +814,20 @@ test('问号快捷键不会在正在输入目标网址时抢占焦点', async ({
   await expect(page.getByRole('dialog', { name: '键盘快捷键' })).toBeVisible()
 })
 
-test('快捷键帮助包含已发布命令面板的 Ctrl/Cmd+K 说明', async ({ page }) => {
+test('快捷键帮助不再显示命令面板', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: '查看快捷键' }).click()
   const dialog = page.getByRole('dialog', { name: '键盘快捷键' })
-  await expect(dialog).toContainText('打开快捷启动命令面板')
-  await expect(dialog).toContainText('K')
+  await expect(dialog).not.toContainText('快捷启动')
 })
 
-test('右上角快捷启动保留功能，首页冗余介绍文案已移除', async ({ page }) => {
-  await page.goto('/')
-  await expect(page.locator('.workspace-intro')).toHaveCount(0)
-  await expect(page.getByText('LOCAL-FIRST LINK WORKSPACE')).toHaveCount(0)
-  await expect(page.getByText('让每一个应用链接')).toHaveCount(0)
-  const launch = page.getByRole('button', { name: '打开快捷启动命令面板' })
-  await expect(launch).toBeVisible()
-  await expect(page.locator('.app-header .header-actions').getByRole('button', { name: '打开快捷启动命令面板' })).toBeVisible()
-  await page.getByRole('button', { name: '示例', exact: true }).click()
-  await page.getByRole('button', { name: '填入Obsidian示例' }).click()
-  await expect(page.locator('#url')).toHaveValue('obsidian://open')
-  await expect(page.locator('#url')).toBeFocused()
-  await expect(page.getByRole('button', { name: '填入Obsidian示例' })).toHaveAttribute('aria-pressed', 'true')
-  await page.getByRole('tab', { name: /历史记录/ }).click()
-  await expect(page.getByText('还没有创建过链接')).toBeVisible()
-  await page.getByRole('button', { name: '打开快捷启动命令面板' }).click()
-  await expect(page.getByRole('dialog', { name: '快捷启动命令面板' })).toBeVisible()
-  await page.keyboard.press('Escape')
-  await expect(page.getByRole('dialog', { name: '快捷启动命令面板' })).not.toBeVisible()
-})
-
-test('快速填入示例可清除错误状态，保留既有复制流程', async ({ page, context }) => {
+test('重新输入可清除错误状态，保留既有复制流程', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/')
   await page.locator('#url').fill('javascript:alert(1)')
   await page.getByRole('button', { name: '复制链接' }).click()
   await expect(page.getByRole('alert')).toContainText('不支持 javascript:')
-  await page.getByRole('button', { name: '示例', exact: true }).click()
-  await page.getByRole('button', { name: '填入网页示例' }).click()
+  await page.locator('#url').fill('https://example.com')
   await expect(page.getByRole('alert')).toHaveCount(0)
   await expect(page.locator('#url')).toHaveValue('https://example.com')
   await page.getByRole('button', { name: '复制链接' }).click()
@@ -956,12 +838,11 @@ test('320/375px 下新工作区和结果预览无可见横向溢出', async ({ p
   for (const width of [320, 375]) {
     await page.setViewportSize({ width, height: 760 })
     await page.goto('/')
-    await page.getByRole('button', { name: '示例', exact: true }).click()
-    await page.getByRole('button', { name: '填入网页示例' }).click()
+    await page.locator('#url').fill('https://example.com')
     await expect(page.locator('.preview-card')).toBeVisible()
     const clipped = await page.evaluate(() => {
       const viewport = document.documentElement.clientWidth
-      const selectors = ['.app-header', '.header-actions', '.launch-trigger', '.workspace', '.mode-tabs', '.content-card',
+      const selectors = ['.app-header', '.header-actions', '.cloud-trigger', '.workspace', '.mode-tabs', '.content-card',
         '.url-input-panel', '.input-row', '.preview-card', '.preview-actions', '.starter-links']
       return selectors.flatMap((selector) => [...document.querySelectorAll(selector)].filter((node) => {
         const r = node.getBoundingClientRect()
@@ -985,16 +866,14 @@ test('暗色模式与减少动态效果下仍保留可见的操作入口', async
   await page.goto('/')
   await page.getByRole('button', { name: '切换到深色模式' }).click()
   await expect(page.locator('.app-shell')).toHaveClass(/dark/)
-  await expect(page.getByRole('button', { name: '打开快捷启动命令面板' })).toBeVisible()
-  const style = await page.locator('.launch-trigger').evaluate((node) => ({
+  await expect(page.getByRole('button', { name: '打开云同步设置' })).toBeVisible()
+  const style = await page.locator('.cloud-trigger').evaluate((node) => ({
     bg: getComputedStyle(node).backgroundColor,
     color: getComputedStyle(node).color,
     transition: getComputedStyle(node).transitionDuration,
   }))
-  expect(style.bg).not.toBe('rgba(0, 0, 0, 0)')
   expect(style.color).not.toBe(style.bg)
-  await page.getByRole('button', { name: '示例', exact: true }).click()
-  await page.getByRole('button', { name: '填入网页示例' }).click()
+  await page.locator('#url').fill('https://example.com')
   await expect(page.getByRole('button', { name: '生成分享二维码' })).toBeVisible()
 })
 
@@ -1044,34 +923,6 @@ test('触屏设备常用链接卡片管理操作始终可用', async ({ browser 
     await page.getByRole('button',{name:'关闭弹窗'}).tap()
   } finally {
     await context.close()
-  }
-})
-
-test('快捷启动在 320/375px 手机宽度仍位于右上角且可点开', async ({ page }) => {
-  for (const width of [320, 375]) {
-    await page.setViewportSize({ width, height: 740 })
-    await page.goto('/')
-    const header = page.locator('.app-header')
-    const button = header.getByRole('button', { name: '打开快捷启动命令面板' })
-    await expect(button).toBeVisible()
-    await expect(page.locator('.workspace-intro')).toHaveCount(0)
-    const geometry = await page.evaluate(() => {
-      const header = document.querySelector('.app-header').getBoundingClientRect()
-      const trigger = document.querySelector('.app-header .launch-trigger').getBoundingClientRect()
-      const tools = document.querySelector('.app-header .header-actions').getBoundingClientRect()
-      return { viewport: document.documentElement.clientWidth, headerLeft: header.left,
-        headerRight: header.right, triggerLeft: trigger.left, triggerRight: trigger.right,
-        toolsRight: tools.right }
-    })
-    expect(geometry.headerLeft).toBeGreaterThanOrEqual(0)
-    expect(geometry.headerRight).toBeLessThanOrEqual(geometry.viewport + 1)
-    expect(geometry.triggerLeft).toBeGreaterThan(geometry.headerLeft)
-    expect(geometry.triggerRight).toBeLessThanOrEqual(geometry.viewport + 1)
-    expect(geometry.toolsRight).toBeLessThanOrEqual(geometry.viewport + 1)
-    await button.click()
-    await expect(page.getByRole('dialog', { name: '快捷启动命令面板' })).toBeVisible()
-    await page.keyboard.press('Escape')
-    await expect(page.getByRole('dialog', { name: '快捷启动命令面板' })).not.toBeVisible()
   }
 })
 
@@ -1198,8 +1049,7 @@ test('原版玻璃主题保持渐变、半透明主卡片及胶囊选中态', as
   await expect(shell).toHaveClass(/dark/)
   await expect(shell).toHaveCSS('background-image', /radial-gradient/)
   await expect(card).toHaveCSS('background-color', 'rgba(21, 29, 44, 0.9)')
-  await page.getByRole('button', { name: '示例', exact: true }).click()
-  await page.getByRole('button', { name: '填入网页示例' }).click()
+  await page.locator('#url').fill('https://example.com')
   await expect(page.locator('.copy-btn')).toHaveCSS('color', 'rgb(23, 34, 60)')
   await page.setViewportSize({ width: 320, height: 740 })
   await expect(card).toHaveCSS('backdrop-filter', /blur\(14px\)/)
@@ -1320,24 +1170,6 @@ test('共享开关取消授权不改变实际状态，页签支持方向键与 H
   await expect(trigger).toBeFocused()
 })
 
-
-test('快捷启动键盘选中项保持在结果可视区域', async ({ page }) => {
-  await page.setViewportSize({width:390,height:540})
-  await page.goto('/')
-  await page.getByRole('button',{name:'打开快捷启动命令面板'}).click()
-  const dialog = page.getByRole('dialog',{name:'快捷启动命令面板'})
-  const search = dialog.getByLabel('搜索命令')
-  await expect(search).toBeFocused()
-  await page.keyboard.press('ArrowUp')
-  const selected = dialog.locator('[role=option][aria-selected=true]')
-  await expect(selected).toBeVisible()
-  await expect.poll(()=>selected.evaluate(node=>{
-    const row=node.getBoundingClientRect(), list=node.parentElement.getBoundingClientRect()
-    return Math.max(row.bottom-list.bottom,list.top-row.top,0)
-  })).toBeLessThan(2)
-  await page.keyboard.press('Escape')
-  await expect(dialog).toHaveCount(0)
-})
 
 test('快速切换三页后只保留最终活动面板',async({page})=>{
   await page.goto('/')
@@ -1616,7 +1448,7 @@ test('最近复制展示真实目标，点击仍复制和打开完整分享链�
 })
 
 
-test('历史、收藏和快捷启动统一空状态，保留原有操作',async({page})=>{
+test('历史和收藏统一空状态，保留原有操作',async({page})=>{
   await page.setViewportSize({width:320,height:740})
   await page.emulateMedia({reducedMotion:'reduce'})
   await page.goto('/')
@@ -1627,49 +1459,40 @@ test('历史、收藏和快捷启动统一空状态，保留原有操作',async(
   await expect(page.locator('.ui-empty-state')).toContainText('没有匹配的链接')
   await page.getByRole('button',{name:'清除筛选',exact:true}).click()
   await expect(page.locator('.common-card')).toHaveCount(4)
-  await page.getByRole('button',{name:'打开快捷启动命令面板'}).click()
-  await page.getByRole('searchbox',{name:'搜索命令'}).fill('not-matching-any-link')
-  await expect(page.getByRole('dialog').locator('.ui-empty-state--compact')).toContainText('没有找到匹配项')
 })
 
 
-test('链接模板仅填入经校验的地址，取消与切换不写历史',async({page})=>{
-  await page.setViewportSize({width:320,height:740})
-  await page.emulateMedia({reducedMotion:'reduce'})
-  await page.goto('/')
-  const input=page.locator('#url')
-  await input.fill('https://original.example/')
-  await page.getByRole('button',{name:'链接模板',exact:true}).click()
-  const dialog=page.getByRole('dialog',{name:'链接模板'})
-  await dialog.getByLabel('笔记库').fill('个人 笔记')
-  await dialog.getByLabel('笔记路径').fill('日志/#今日.md')
-  await expect(dialog.locator('.template-preview code')).toContainText('obsidian://open?vault=')
-  await dialog.getByRole('button',{name:'取消',exact:true}).click()
-  await expect(input).toHaveValue('https://original.example/')
-  await page.getByRole('button',{name:'链接模板',exact:true}).click()
-  await dialog.getByRole('button',{name:'网页',exact:true}).click()
-  await dialog.getByLabel('网址',{exact:true}).fill('javascript:alert(1)')
-  await expect(dialog.getByRole('button',{name:'填入目标地址'})).toBeDisabled()
-  await dialog.getByRole('button',{name:'Obsidian',exact:true}).click()
-  await dialog.getByLabel('笔记库').fill('Notes')
-  await dialog.getByLabel('笔记路径').fill('日志/今日.md')
-  await dialog.getByRole('button',{name:'填入目标地址'}).click()
-  await expect(input).toHaveValue('obsidian://open?vault=Notes&file='+encodeURIComponent('日志/今日.md'))
-  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('scheme_history')||'{"records":[]}').records.length)).toBe(0)
-  await expect(page.getByText('可以分享',{exact:true})).toBeVisible()
-})
-
-
-test('创建入口区分示例和链接模板，预览明确复制并打开语义', async ({page})=>{
+test('预览明确复制并打开语义', async ({page})=>{
   await page.setViewportSize({width:375,height:800})
   await page.goto('/')
-  const examples=page.getByRole('group',{name:'快速填入示例地址'})
-  await expect(examples).toBeHidden()
-  await page.getByRole('button',{name:'示例',exact:true}).click()
-  await expect(examples.getByRole('button')).toHaveCount(4)
-  await expect(examples.getByRole('button',{name:'链接模板'})).toHaveCount(0)
-  await page.getByRole('button',{name:'填入网页示例'}).click()
+  await page.locator('#url').fill('https://example.com')
   await expect(page.locator('.preview-url')).toHaveAttribute('aria-label',/复制并打开分享链接/)
-  await expect(page.getByRole('button',{name:'链接模板',exact:true})).toBeVisible()
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+})
+
+test('移除命令面板和模板与批量工具，保留浏览器快捷键', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('#url')).toBeVisible()
+  await expect(page.getByRole('button', { name: /快捷启动|^示例$|链接模板|批量转换/ })).toHaveCount(0)
+  for (const modifier of ['ctrlKey', 'metaKey']) {
+    expect(await page.locator('#url').evaluate((field, key) => field.dispatchEvent(new KeyboardEvent('keydown', { key:'k', [key]:true, bubbles:true, cancelable:true })), modifier)).toBe(true)
+  }
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+test('创建示例仅显示文字，点击只填入地址，常用卡片仍保留图标', async ({ page }) => {
+  await page.goto('/')
+  const examples = page.getByRole('group', {name:'快速填入示例地址'})
+  await expect(examples.locator('svg,img,.starter-symbol')).toHaveCount(0)
+  for (const [name, target] of [['网页','https://example.com'],['网易云音乐','orpheus://'],['Obsidian','obsidian://open'],['VS Code','vscode://'],['微信','weixin://']]) {
+    const button = examples.getByRole('button', {name:`填入${name}示例`})
+    await expect(button).toHaveText(name)
+    await button.hover()
+    expect(await button.evaluate(el => parseFloat(getComputedStyle(el).paddingInlineStart))).toBeGreaterThanOrEqual(12)
+    await button.click()
+    await expect(page.locator('#url')).toHaveValue(target)
+    await expect(button).toHaveAttribute('aria-pressed','true')
+  }
+  await page.locator('#common-tab').click()
+  await expect(page.locator('.common-card .app-icon')).toHaveCount(4)
 })
