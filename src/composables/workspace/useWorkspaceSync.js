@@ -38,6 +38,7 @@ export function useWorkspaceSync({ workspace, cloud, historyStore, commonStore, 
 
   function syncGist({ silent = false, resolve = [] } = {}) {
     if (!cloudToken.value || !cloudGistId.value || showCloseMsg.value || syncStatus.value === 'connecting') return Promise.resolve(false)
+    if (historyStore.refresh?.() === false) { notifyStorageError(); return Promise.resolve(false) }
     const ctx = cloud.context()
     if (syncPromise && activeContext && cloud.isCurrent(activeContext)) {
       if (Array.isArray(resolve) && resolve.length) return Promise.resolve(false)
@@ -95,6 +96,7 @@ export function useWorkspaceSync({ workspace, cloud, historyStore, commonStore, 
   }
 
   async function connectGist(options) {
+    if (historyStore.refresh?.() === false) { notifyStorageError(); return }
     try {
       await connect(historySnapshot(), { ...options, validate: data => {
         const summary = inspectImport(data)

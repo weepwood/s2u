@@ -121,7 +121,7 @@
             @cancel="cancelClose"
           />
 
-          <component :is="HistoryWorkspace"
+          <component :is="HistoryWorkspace" :protection="historyStore"
             v-else-if="activePanel === 'history'"
             key="history"
             :history="history"
@@ -300,6 +300,8 @@ onMounted(() => {
 
   const hasSavedConfig = loadConfig()
   if (workspace.unavailable) showToast('无法读取工作区，请检查浏览器存储权限', 'error', 5000)
+  window.addEventListener('storage', refreshHistory)
+  window.addEventListener('pageshow', refreshHistory)
   startRedirectLifecycle()
   startSyncLifecycle()
   if (window.location.hash) {
@@ -311,7 +313,14 @@ onMounted(() => {
   }
 })
 
+function refreshHistory(event) {
+  if (event.key && !event.key.endsWith('scheme_history')) return
+  if (!historyStore.refresh()) notifyStorageError()
+}
+
 onBeforeUnmount(() => {
+  window.removeEventListener('storage', refreshHistory)
+  window.removeEventListener('pageshow', refreshHistory)
   stopRedirectLifecycle()
   cleanupClipboard()
   stopSyncLifecycle()

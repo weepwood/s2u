@@ -81,11 +81,13 @@ export function useCommonLinks(storage = globalThis.localStorage) {
   const storageError = ref('')
   let needsRecovery = false
   let damagedRaw = null
+  let baseline = null
 
   function load() {
     let raw = null
     try {
       raw = storage.getItem(STORAGE_KEY)
+      baseline = raw
       if (raw === null) {
         needsRecovery = false
         damagedRaw = null
@@ -134,7 +136,13 @@ export function useCommonLinks(storage = globalThis.localStorage) {
         const backupKey = CORRUPT_BACKUP_PREFIX + Date.now()
         storage.setItem(backupKey, damagedRaw)
       }
-      storage.setItem(STORAGE_KEY, JSON.stringify({ version: VERSION, items }))
+      const next = JSON.stringify({ version: VERSION, items })
+      if (storage.getItem(STORAGE_KEY) !== baseline) {
+        storageError.value = '其他页面已修改收藏，请刷新后再操作'
+        return false
+      }
+      storage.setItem(STORAGE_KEY, next)
+      baseline = next
       links.value = items
       needsRecovery = false
       damagedRaw = null

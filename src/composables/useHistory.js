@@ -18,24 +18,65 @@ export function useHistory(storage = globalThis.localStorage) {
   const searchQuery = ref('')
   const storageError = ref('')
 
+  const blocked = ref(false)
+  const canRecover = ref(false)
+  let baseline = null
+
   function load() {
+    let raw
     try {
-      const stored = JSON.parse(storage.getItem(STORAGE_KEY))
+      raw = storage.getItem(STORAGE_KEY)
+      const stored = raw === null ? [] : JSON.parse(raw)
+      const summary = inspectImport(stored)
+      if (summary.invalid || summary.tombstones !== (stored.tombstones?.length ?? 0)) throw Error()
       const normalized = normalizePayload(stored)
-      history.value = normalized.records
-      tombstones.value = normalized.tombstones
       applyMergedState(normalized.records, normalized.tombstones)
+      baseline = raw
+      blocked.value = canRecover.value = false
       storageError.value = ''
+      return true
     } catch {
-      history.value = []
-      tombstones.value = []
-      storageError.value = '本地历史记录已损坏，已使用空数据启动'
+      blocked.value = true
+      canRecover.value = typeof raw === 'string'
+      baseline = raw
+      storageError.value = canRecover.value ? '历史数据损坏或版本不兼容，已暂停写入与同步' : '无法读取历史，请检查浏览器存储权限'
+      return false
+    }
+  }
+
+  function refresh(strict = false) {
+    try {
+      if (storage.getItem(STORAGE_KEY) === baseline) return !blocked.value
+    } catch { return load() }
+    if (!load()) return false
+    if (strict) storageError.value = '历史已在其他页面更改，请核对后重试'
+    return !strict
+  }
+
+  function recover() {
+    if (!canRecover.value) return false
+    try {
+      if (storage.getItem(STORAGE_KEY) !== baseline) { load(); return false }
+      storage.setItem('s2u_history_corrupt_' + Date.now(), baseline)
+      if (storage.getItem(STORAGE_KEY) !== baseline) { load(); return false }
+      storage.setItem(STORAGE_KEY, '[]')
+      return load()
+    } catch {
+      storageError.value = '备份或恢复失败，已停止写入，请先下载原始数据'
+      return false
     }
   }
 
   function save() {
+    if (blocked.value) return false
     try {
-      storage.setItem(STORAGE_KEY, JSON.stringify(snapshot()))
+      const next = JSON.stringify(snapshot())
+      if (storage.getItem(STORAGE_KEY) !== baseline) {
+        storageError.value = '历史已在其他页面更改，请刷新后重试'
+        return false
+      }
+      storage.setItem(STORAGE_KEY, next)
+      baseline = next
       storageError.value = ''
       return true
     } catch {
@@ -45,7 +86,8 @@ export function useHistory(storage = globalThis.localStorage) {
   }
 
   // 同步本地存储失败时将历史及删除标记一并回滚，防止只更新内存的假成功。
-  function mutateAndSave(update) {
+  function mutateAndSave(update, strict = false) {
+    if (!refresh(strict)) return false
     const previousHistory = history.value.map((item) => ({ ...item }))
     const previousTombstones = tombstones.value.map((item) => ({ ...item }))
     try {
@@ -96,18 +138,22 @@ export function useHistory(storage = globalThis.localStorage) {
       return false
     }
 
+    return removeMany([normalizedScheme])
+  }
+
+  function removeMany(schemes) {
+    const selected = new Set(schemes)
     return mutateAndSave(() => {
-      history.value = history.value.filter((item) => item.scheme !== normalizedScheme)
-      upsertTombstone(normalizedScheme, Date.now())
-    })
+      const deletedAt = Date.now()
+      const removed = history.value.filter(item => selected.has(item.scheme))
+      history.value = history.value.filter(item => !selected.has(item.scheme))
+      tombstones.value = [...removed.map(item => ({ scheme:item.scheme, deletedAt:Math.max(deletedAt,item.updatedAt) })), ...tombstones.value]
+        .sort((a,b) => b.deletedAt - a.deletedAt).slice(0, MAX_TOMBSTONES)
+    }, true)
   }
 
   function clear() {
-    return mutateAndSave(() => {
-      const deletedAt = Date.now()
-      for (const item of history.value) upsertTombstone(item.scheme, deletedAt)
-      history.value = []
-    })
+    return removeMany(history.value.map(item => item.scheme))
   }
 
   function merge(remoteData) {
@@ -158,13 +204,16 @@ export function useHistory(storage = globalThis.localStorage) {
   }
 
   function exportJSON() {
-    const data = JSON.stringify(snapshot(), null, 2)
+    if (refresh()) download(JSON.stringify(snapshot(), null, 2))
+  }
+
+  function download(data, filename) {
     const blob = new Blob([data], { type: 'application/json;charset=utf-8' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
 
     link.href = url
-    link.download = `scheme-history-${new Date().toISOString().slice(0, 10)}.json`
+    link.download = filename || `scheme-history-${new Date().toISOString().slice(0, 10)}.json`
     link.style.display = 'none'
     document.body.appendChild(link)
     link.click()
@@ -180,6 +229,12 @@ export function useHistory(storage = globalThis.localStorage) {
   }
 
   function applyMergedState(records, deletedRecords) {
+    const result = mergedState(records, deletedRecords)
+    history.value = result.records
+    tombstones.value = result.tombstones
+  }
+
+  function mergedState(records, deletedRecords) {
     const recordMap = new Map()
     const tombstoneMap = new Map()
 
@@ -217,27 +272,32 @@ export function useHistory(storage = globalThis.localStorage) {
     }
 
     const cutoff = Date.now() - TOMBSTONE_RETENTION_MS
-    history.value = sortByTime([...recordMap.values()]).slice(0, MAX_HISTORY_ITEMS)
-    tombstones.value = [...tombstoneMap.values()]
-      .filter((item) => item.deletedAt >= cutoff)
-      .sort((a, b) => b.deletedAt - a.deletedAt)
-      .slice(0, MAX_TOMBSTONES)
+    return {
+      records: sortByTime([...recordMap.values()]).slice(0, MAX_HISTORY_ITEMS),
+      tombstones: [...tombstoneMap.values()]
+        .filter((item) => item.deletedAt >= cutoff)
+        .sort((a, b) => b.deletedAt - a.deletedAt)
+        .slice(0, MAX_TOMBSTONES),
+    }
   }
 
-  function upsertTombstone(scheme, deletedAt) {
-    const existing = tombstones.value.find((item) => item.scheme === scheme)
-    if (existing) {
-      existing.deletedAt = Math.max(existing.deletedAt, deletedAt)
-    } else {
-      tombstones.value.push({ scheme, deletedAt })
+  function previewMerge(incoming) {
+    const before = new Map(history.value.map(item => [item.scheme,item]))
+    const other = normalizePayload(incoming)
+    const result = mergedState([...history.value,...other.records], [...tombstones.value,...other.tombstones])
+    let added = 0, changed = 0
+    for (const item of result.records) {
+      const previous = before.get(item.scheme)
+      if (!previous) added++
+      else if (previous.count !== item.count || previous.updatedAt !== item.updatedAt || previous.recently !== item.recently) changed++
+      before.delete(item.scheme)
     }
-
-    tombstones.value = tombstones.value
-      .sort((a, b) => b.deletedAt - a.deletedAt)
-      .slice(0, MAX_TOMBSTONES)
+    return { added, changed, removed:before.size }
   }
 
   return {
+    blocked, canRecover, refresh, recover, removeMany, previewMerge,
+    downloadRaw: () => { if (canRecover.value) download(baseline, 's2u-history-original.txt') },
     history,
     tombstones,
     searchQuery,

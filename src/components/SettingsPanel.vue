@@ -94,6 +94,10 @@
           <span class="cloud-note">{{ workspacePreview.name }}</span>
           <dl class="cloud-details">
             <dt>历史记录 / 删除标记</dt><dd>{{ workspacePreview.history }} / {{ workspacePreview.tombstones }}</dd>
+            <template v-if="workspacePreview.changes">
+              <dt>历史新增 / 更新 / 移除</dt>
+              <dd>{{ workspacePreview.changes.added }} / {{ workspacePreview.changes.changed }} / {{ workspacePreview.changes.removed }}</dd>
+            </template>
             <dt>新增收藏</dt><dd>{{ workspacePreview.added }} 条</dd>
             <dt>保留本机同地址收藏</dt><dd>{{ workspacePreview.skipped }} 条</dd>
           </dl>
