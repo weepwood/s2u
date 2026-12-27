@@ -467,6 +467,7 @@ test('常用链接可以搜索、保留顺序及安全追加导入 JSON', async 
   await expect(page.locator('.common-card').first().locator('.card-meta strong')).toHaveText('Obsidian')
 
   const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: '备份', exact: true }).click()
   await page.getByRole('button', { name: '导出 JSON' }).click()
   const download = await downloadPromise
   expect(download.suggestedFilename()).toMatch(/^s2u-common-links-.*\.json$/)
@@ -534,6 +535,7 @@ test('上传应用图标后刷新持久化，并可携带图标导出及重新�
   await expect(page.locator('img[alt="Obsidian 图标"]')).toHaveAttribute('src', /^data:image\/(png|webp);base64,/)
 
   const downloaded = page.waitForEvent('download')
+  await page.getByRole('button', { name: '备份', exact: true }).click()
   await page.getByRole('button', { name: '导出 JSON' }).click()
   const backupFile = await downloaded
   const backup = JSON.parse(await readFile(await backupFile.path(), 'utf8'))
@@ -587,6 +589,7 @@ test('320px 窄屏列表复制按钮不换行，导入导出不挤压',async({pa
   await expect(button).toHaveCSS('white-space','nowrap')
   expect(await button.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true)
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  await page.getByRole('button',{name:'备份',exact:true}).click()
   for(const name of ['导入 JSON','导出 JSON']){
     const control=page.getByRole('button',{name,exact:true})
     expect(parseFloat(await control.evaluate(el=>getComputedStyle(el).paddingLeft))).toBeGreaterThanOrEqual(12)
@@ -922,6 +925,7 @@ test('右上角快捷启动保留功能，首页冗余介绍文案已移除', as
   const launch = page.getByRole('button', { name: '打开快捷启动命令面板' })
   await expect(launch).toBeVisible()
   await expect(page.locator('.app-header .header-actions').getByRole('button', { name: '打开快捷启动命令面板' })).toBeVisible()
+  await page.getByRole('button', { name: '示例', exact: true }).click()
   await page.getByRole('button', { name: '填入Obsidian示例' }).click()
   await expect(page.locator('#url')).toHaveValue('obsidian://open')
   await expect(page.locator('#url')).toBeFocused()
@@ -940,6 +944,7 @@ test('快速填入示例可清除错误状态，保留既有复制流程', async
   await page.locator('#url').fill('javascript:alert(1)')
   await page.getByRole('button', { name: '复制链接' }).click()
   await expect(page.getByRole('alert')).toContainText('不支持 javascript:')
+  await page.getByRole('button', { name: '示例', exact: true }).click()
   await page.getByRole('button', { name: '填入网页示例' }).click()
   await expect(page.getByRole('alert')).toHaveCount(0)
   await expect(page.locator('#url')).toHaveValue('https://example.com')
@@ -951,6 +956,7 @@ test('320/375px 下新工作区和结果预览无可见横向溢出', async ({ p
   for (const width of [320, 375]) {
     await page.setViewportSize({ width, height: 760 })
     await page.goto('/')
+    await page.getByRole('button', { name: '示例', exact: true }).click()
     await page.getByRole('button', { name: '填入网页示例' }).click()
     await expect(page.locator('.preview-card')).toBeVisible()
     const clipped = await page.evaluate(() => {
@@ -987,6 +993,7 @@ test('暗色模式与减少动态效果下仍保留可见的操作入口', async
   }))
   expect(style.bg).not.toBe('rgba(0, 0, 0, 0)')
   expect(style.color).not.toBe(style.bg)
+  await page.getByRole('button', { name: '示例', exact: true }).click()
   await page.getByRole('button', { name: '填入网页示例' }).click()
   await expect(page.getByRole('button', { name: '生成分享二维码' })).toBeVisible()
 })
@@ -1191,6 +1198,7 @@ test('原版玻璃主题保持渐变、半透明主卡片及胶囊选中态', as
   await expect(shell).toHaveClass(/dark/)
   await expect(shell).toHaveCSS('background-image', /radial-gradient/)
   await expect(card).toHaveCSS('background-color', 'rgba(21, 29, 44, 0.9)')
+  await page.getByRole('button', { name: '示例', exact: true }).click()
   await page.getByRole('button', { name: '填入网页示例' }).click()
   await expect(page.locator('.copy-btn')).toHaveCSS('color', 'rgb(23, 34, 60)')
   await page.setViewportSize({ width: 320, height: 740 })
@@ -1282,6 +1290,7 @@ test('三个页面共享输入尺寸和工具栏基线，窄屏仍可操作', as
   await page.setViewportSize({ width: 320, height: 740 })
   await measures()
   await page.getByRole('tab', { name: /历史记录/ }).click()
+  await page.getByRole('button',{name:'管理',exact:true}).click()
   await expect(page.getByRole('button', { name: '导入', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: '导出', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: '云端同步' })).toBeVisible()
@@ -1513,6 +1522,7 @@ test('历史协议筛选、频率排序和转收藏不改变历史数据',async(
   const cards=page.locator('.history-item')
   await expect(cards).toHaveCount(3)
   await expect(page.locator('.history-day-heading').first()).toHaveText('今天')
+  await page.getByRole('button',{name:'筛选',exact:true}).click()
   await chooseOption(page,page.getByLabel('历史排序'),'count')
   await expect(cards.first()).toContainText('obsidian://')
   await chooseOption(page,page.getByLabel('按协议筛选'),'https:')
@@ -1581,6 +1591,8 @@ test('最近复制展示真实目标，点击仍复制和打开完整分享链�
   await page.setViewportSize({width:1280,height:900})
   await page.goto('/')
   const cards = page.locator('.recent-item')
+  await expect(cards.first()).toBeHidden()
+  await page.getByRole('button',{name:'最近复制',exact:true}).click()
   await expect(cards).toHaveCount(targets.length)
   await expect(cards.locator('.recent-url')).toHaveText(targets)
   for (const [index,target] of targets.entries()) {
@@ -1652,6 +1664,8 @@ test('创建入口区分示例和链接模板，预览明确复制并打开语�
   await page.setViewportSize({width:375,height:800})
   await page.goto('/')
   const examples=page.getByRole('group',{name:'快速填入示例地址'})
+  await expect(examples).toBeHidden()
+  await page.getByRole('button',{name:'示例',exact:true}).click()
   await expect(examples.getByRole('button')).toHaveCount(4)
   await expect(examples.getByRole('button',{name:'链接模板'})).toHaveCount(0)
   await page.getByRole('button',{name:'填入网页示例'}).click()

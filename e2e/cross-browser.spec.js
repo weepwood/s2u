@@ -28,6 +28,7 @@ async function capture(page,testInfo,width,theme) {
       if(!panel)return false
       return Number(getComputedStyle(panel).opacity)>=.99 && !panel.classList.contains('panel-enter-active') && card.clientHeight+2>=panel.offsetHeight+parseFloat(getComputedStyle(card).paddingTop)+parseFloat(getComputedStyle(card).paddingBottom)
     })).toBe(true)
+    if(id==='history') await page.getByRole('button',{name:'筛选',exact:true}).click()
     if(id==='history'&&theme==='dark'){
       const select=page.getByRole('combobox',{name:'按协议筛选'})
       await expect(select).toHaveJSProperty('tagName','BUTTON')

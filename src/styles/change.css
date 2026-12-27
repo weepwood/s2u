@@ -54,6 +54,11 @@
   box-shadow: var(--shadow-sm); backdrop-filter: blur(var(--control-blur)); cursor: pointer;
   transition: background var(--motion-fast) ease, border-color var(--motion-fast) ease, color var(--motion-fast) ease;
 }
+.app-shell .header-actions :is(.github-link, .theme-toggle, .shortcut-help-trigger, .cloud-trigger):not(:hover) {
+  border-color: transparent;
+  box-shadow: none;
+  background: transparent;
+}
 .app-shell .header-actions :is(.github-link, .theme-toggle, .shortcut-help-trigger, .launch-trigger, .cloud-trigger):hover {
   border-color: var(--hairline-strong); color: var(--card-text); background: var(--surface-hover); transform: none;
 }

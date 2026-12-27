@@ -4,12 +4,19 @@
       <div>
         <h2 id="history-list-title">历史记录</h2>
       </div>
-      <span class="total-badge panel-meta">{{ history.length }} 条记录</span>
+      <span v-if="searchQuery || protocol || days" class="panel-meta" aria-live="polite">{{ visibleHistory.length }} / {{ history.length }} 条</span>
     </div>
 
     <div class="panel-toolbar">
       <SearchField class="search-wrap" :model-value="searchQuery" label="搜索历史记录" placeholder="搜索 URL、域名或 Scheme" clear-label="清除搜索" @update:model-value="emit('update:searchQuery',$event)" />
-      <div class="panel-toolbar-actions" aria-label="历史记录导入导出">
+      <div class="panel-toolbar-actions">
+        <button v-if="history.length" type="button" class="quiet-tool disclosure" :aria-expanded="filtersOpen" aria-controls="history-options" @click="filtersOpen = !filtersOpen">筛选{{ protocol || days || order !== 'recent' ? ' · 已应用' : '' }}</button>
+        <button type="button" class="quiet-tool disclosure" :aria-expanded="manageOpen" aria-controls="history-tools" @click="manageOpen = !manageOpen; selecting = false">管理</button>
+      </div>
+    </div>
+    <div v-show="manageOpen" id="history-tools" class="history-bulk">
+      <BaseButton v-if="history.length" :aria-pressed="selecting" @click="selecting = !selecting">{{ selecting ? '退出多选' : '多选' }}</BaseButton>
+      <div v-if="!selecting" class="panel-toolbar-actions" aria-label="历史记录导入导出">
       <button class="action-btn" type="button" @click="$emit('export')">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
@@ -26,21 +33,17 @@
       </div>
     </div>
 
-    <div v-if="history.length" class="history-filters">
+    <div v-if="history.length" v-show="filtersOpen" id="history-options" class="history-filters">
       <div class="history-filter-fields">
         <BaseSelect v-model="protocol" aria-label="按协议筛选" compact :options="[{value:'',label:'全部协议'},...protocols.map(value=>({value,label:value.slice(0,-1)}))]" />
         <BaseSelect v-model="order" aria-label="历史排序" compact :options="[{value:'recent',label:'最近使用'},{value:'count',label:'使用频率'}]" />
       </div>
-      <span aria-live="polite">{{ visibleHistory.length }} / {{ history.length }} 条</span>
+      <BaseSelect v-model="days" compact aria-label="时间范围" :options="[{value:'',label:'全部时间'},{value:'1',label:'24 小时内'},{value:'7',label:'7 天内'},{value:'30',label:'30 天内'}]" />
     </div>
 
-    <div v-if="history.length" class="history-bulk">
-      <BaseSelect v-model="days" compact aria-label="时间范围" :options="[{value:'',label:'全部时间'},{value:'1',label:'24 小时内'},{value:'7',label:'7 天内'},{value:'30',label:'30 天内'}]" />
-      <BaseButton :aria-pressed="selecting" @click="selecting = !selecting">{{ selecting ? '退出多选' : '多选' }}</BaseButton>
-      <template v-if="selecting">
-        <BaseButton :disabled="!selection.length" @click="bulk('save')">收藏所选</BaseButton>
-        <BaseButton :disabled="!selection.length" @click="bulk('delete')">删除所选 ({{ selection.length }})</BaseButton>
-      </template>
+    <div v-if="history.length && selecting" class="history-bulk">
+      <BaseButton :disabled="!selection.length" @click="bulk('save')">收藏所选</BaseButton>
+      <BaseButton :disabled="!selection.length" @click="bulk('delete')">删除所选 ({{ selection.length }})</BaseButton>
       <span v-if="feedback" role="status">{{ feedback }}</span>
     </div>
     <EmptyState
@@ -143,6 +146,10 @@ const props=defineProps({
 
 const emit=defineEmits(['update:searchQuery', 'select', 'delete', 'export', 'importFile'])
 const protocol=ref(''),order=ref('recent')
+const filtersOpen = ref(false), manageOpen = ref(false)
+watch(() => props.history.length, count => {
+  if (!count) { selecting.value = false; filtersOpen.value = false; days.value = '' }
+})
 const protocols=computed(()=>[...new Set(props.history.map(historyProtocol))].sort())
 watch(protocols,values=>{if(protocol.value&&!values.includes(protocol.value))protocol.value=''})
 const days = ref(''), selecting = ref(false), selection = ref([]), feedback = ref('')

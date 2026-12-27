@@ -18,6 +18,8 @@ test('两个页面共享历史，删除后再新增不复活',async ({page,conte
   await add(other,'https://c.example/')
   await expect(page.locator('.history-main')).toHaveCount(2)
   await expect(page.locator('.history-list')).not.toContainText('a.example')
+  await expect(page.getByRole('button',{name:'多选', exact:true})).toBeHidden()
+  await page.getByRole('button',{name:'管理', exact:true}).click()
   await page.getByRole('button',{name:'多选', exact:true}).click()
   for (const item of await page.locator('.history-main').all()) await item.click()
   await page.getByText('收藏所选').click()

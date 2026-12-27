@@ -1,7 +1,8 @@
 /* 组件间视觉一致性：只保留跨组件规则，不再覆盖主题和外壳布局。 */
 .app-shell .url-input-panel .privacy-badge {
-  background: color-mix(in srgb, var(--success) 9%, var(--card-bg-solid));
-  border-color: color-mix(in srgb, var(--success) 22%, var(--hairline));
+  background: transparent;
+  border: none;
+  padding: 0;
   color: var(--card-text-soft);
   min-height: 33px;
 }
@@ -19,12 +20,36 @@
   .app-shell .url-input-panel .text-input { font-size:16px; }
 }
 .app-shell .starter-links {
-  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
-  gap: 8px 12px; margin-top: 2px;
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: 4px 16px; margin-top: 2px;
+}
+.app-shell .starter-links .starter-chip, .app-shell .quiet-tool {
+  background: transparent; border: 0; padding: 0 2px; font: inherit;
+  font-size: 12px; font-weight: 500; color: var(--card-text-soft); cursor: pointer;
+  min-height: 34px; white-space: nowrap;
+}
+.app-shell .quiet-tool { min-height: 44px; }
+.app-shell .starter-links .starter-chip:hover, .app-shell .quiet-tool:hover,
+.app-shell .disclosure[aria-expanded=true] { color:var(--accent); }
+.app-shell .disclosure::after {
+  content: ''; display: inline-block; width: 5px; height: 5px; margin: 0 3px 3px 5px;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+}
+.app-shell .disclosure[aria-expanded=true]::after { transform: rotate(225deg); margin-bottom: 0; }
+.app-shell .starter-links .disclosure { gap: 0; }
+.app-shell .starter-links [aria-controls=recent] { margin-left:auto; }
+.app-shell .url-input-panel .preview-card {
+  background:none; box-shadow:none; border:0; border-radius:0; border-top:1px solid var(--hairline); padding:16px 0 0;
+}
+.app-shell .url-input-panel .preview-url { background:var(--surface-soft); }
+.app-shell .quiet-tool:focus-visible {
+  outline: 2px solid var(--accent); border-radius: 6px;
 }
 .app-shell .starter-actions { display:flex; align-items:center; flex-wrap:wrap; gap:7px; min-width:0; }
-.app-shell .starter-label { font-size:11px; color:var(--card-text-muted); margin-right:2px; }
-.app-shell .starter-chip.template-trigger { border-color:var(--hairline-strong); color:var(--accent); background:var(--surface-elevated); }
+@media (max-width: 400px) {
+  .app-shell .url-input-panel .starter-links { gap: 4px; justify-content: space-between; }
+  .app-shell .starter-links [aria-controls=recent] { margin-left:0; }
+}
 .app-shell .starter-chip {
   display: inline-flex; align-items: center; justify-content: center;
   gap: 6px; min-height: 30px; padding: 3px 10px;
@@ -84,7 +109,6 @@
 
 @media (max-width: 640px) {
   .app-shell .recent-list { grid-template-columns: 1fr; }
-  .app-shell .starter-label { display:none; }
   .app-shell .starter-actions { flex:1 1 auto; }
 }
 @media (max-width: 420px) {

@@ -68,8 +68,12 @@
       </div>
 
       <div class="starter-links">
-        <div class="starter-actions" role="group" aria-label="快速填入示例地址">
-          <span class="starter-label">快速填入</span>
+        <button type="button" class="starter-chip disclosure" :aria-expanded="examplesOpen" aria-controls="examples" @click="examplesOpen = !examplesOpen">示例</button>
+        <button type="button" class="starter-chip" aria-haspopup="dialog" @click="templateOpen = true">链接模板</button>
+        <button type="button" class="starter-chip" aria-haspopup="dialog" @click="batch = ''">批量转换</button>
+        <button v-if="recentUrls.length" type="button" class="starter-chip disclosure" :aria-expanded="recentOpen" aria-controls="recent" @click="recentOpen = !recentOpen">最近复制</button>
+      </div>
+      <div v-show="examplesOpen" id="examples" class="starter-actions" role="group" aria-label="快速填入示例地址">
           <button
             v-for="example in starterExamples"
             :key="example.name"
@@ -83,11 +87,6 @@
             <span class="starter-symbol" aria-hidden="true">{{ example.symbol }}</span>
             {{ example.name }}
           </button>
-        </div>
-        <button type="button" class="starter-chip template-trigger" aria-haspopup="dialog" @click="templateOpen = true">
-          <span class="starter-symbol" aria-hidden="true">＋</span>链接模板
-        </button>
-        <button type="button" class="starter-chip" aria-haspopup="dialog" @click="batch = ''">批量转换</button>
       </div>
       <component :is="BatchLinks" v-if="batch !== null" :initial="batch" @close="batch = null" />
       <p v-if="urlError" id="url-error" class="field-message error-message" role="alert">
@@ -104,13 +103,8 @@
     <div v-if="urlValue && !urlError && shareUrl" class="preview-card">
       <div class="preview-head">
         <div class="preview-title">
-          <span class="preview-label">生成结果</span>
-          <span class="preview-state">
-            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="m3.5 8 3 3 6-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            可以分享
-          </span>
+          <span class="preview-label">可以分享</span>
+          <small class="target-details">{{ details }}</small>
         </div>
         <div class="preview-actions">
           <button type="button" class="preview-open preview-qr" aria-label="生成分享二维码" @click="$emit('qr', shareUrl)">
@@ -127,7 +121,6 @@
           </button>
         </div>
       </div>
-      <small class="target-details">{{ details }}</small>
       <button type="button" class="preview-url" :title="'复制并打开：' + shareUrl" :aria-label="'复制并打开分享链接：' + shareUrl" @click="$emit('goto', shareUrl)">
         <span class="preview-link-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none">
@@ -138,7 +131,7 @@
       </button>
     </div>
 
-    <div v-if="recentUrls.length" class="recent-section">
+    <div v-if="recentUrls.length" v-show="recentOpen" id="recent" class="recent-section">
       <div class="recent-head">
         <div>
           <h3>最近复制</h3>
@@ -172,6 +165,7 @@ import { ref, computed, onMounted, nextTick } from 'vue'
 import { createAsyncView } from '../composables/useAsyncView.js'
 
 import { extractShareTarget, getTargetOpenPolicy } from '../domain/linkCodec.js'
+const examplesOpen = ref(false), recentOpen = ref(false)
 const templateOpen=ref(false)
 const batch = ref(null)
 const { view: BatchLinks } = createAsyncView(

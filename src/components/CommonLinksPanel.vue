@@ -86,14 +86,8 @@
 
     <div class="common-toolbar panel-toolbar">
       <SearchField v-model="search" class="common-search" input-type="search" label="搜索常用链接" placeholder="搜索应用名称或 URL" clear-label="清除常用链接搜索" />
-      <div class="common-tools panel-toolbar-actions">
-        <button class="action-btn" type="button" @click="$emit('export')">导出 JSON</button>
-        <button class="action-btn" type="button" @click="triggerImport">导入 JSON</button>
-        <input ref="importInput" type="file" accept=".json,application/json" class="visually-hidden-import" aria-label="选择常用链接备份文件" @change="selectImport" />
-      </div>
-    </div>
-    <div class="common-view-tools">
-      <span class="common-result-count" aria-live="polite">{{ visibleItems.length }} / {{ items.length }} 个链接</span>
+      <div class="common-view-tools">
+        <button type="button" class="quiet-tool disclosure" :aria-expanded="backupOpen" aria-controls="bookmark-backup" @click="backupOpen = !backupOpen">备份</button>
       <div class="common-view-toggle" role="group" aria-label="收藏显示方式">
         <button type="button" :aria-pressed="view === 'grid'" aria-label="网格视图" title="网格视图" @click="view = 'grid'">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="4" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.7"/><rect x="4" y="14" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="14" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.7"/></svg>
@@ -103,6 +97,13 @@
         </button>
       </div>
     </div>
+    </div>
+    <div v-show="backupOpen" id="bookmark-backup" class="common-tools panel-toolbar-actions">
+      <button class="action-btn" type="button" @click="$emit('export')">导出 JSON</button>
+      <button class="action-btn" type="button" @click="triggerImport">导入 JSON</button>
+      <input ref="importInput" type="file" accept=".json,application/json" class="visually-hidden-import" aria-label="选择常用链接备份文件" @change="selectImport" />
+    </div>
+    <span v-if="search || selectedTag" class="common-result-count" aria-live="polite">{{ visibleItems.length }} / {{ items.length }} 个链接</span>
     <div v-if="availableTags.length" class="common-tags" aria-label="按标签筛选">
       <button type="button" :aria-pressed="selectedTag === ''" @click="selectedTag = ''">全部</button>
       <button v-for="tag in availableTags" :key="tag" type="button" :aria-pressed="tagKey(selectedTag) === tagKey(tag)" :title="tag + ' · ' + tagCount(tag) + ' 条'" @click="selectedTag = tag">{{ tag }}</button>
@@ -149,7 +150,7 @@
         </div>
         <div class="card-buttons">
           <button type="button" :aria-label="'打开 ' + item.name" @click="requestOpen(item.target)">打开</button>
-          <button class="primary" type="button" :aria-label="'复制 ' + item.name + ' 分享链接'" @click="$emit('copy', item)">复制分享链接</button>
+          <button class="copy-share" type="button" :aria-label="'复制 ' + item.name + ' 分享链接'" @click="$emit('copy', item)">复制分享链接</button>
         </div>
       </article>
     </TransitionGroup>
@@ -211,6 +212,7 @@ function copyPendingRaw() {
   if (pendingTarget.value) emit('copy-raw', pendingTarget.value)
 }
 
+const backupOpen = ref(false)
 const search = ref('')
 const selectedTag = ref('')
 const view = ref('grid')
@@ -422,6 +424,8 @@ button { font: inherit; cursor: pointer; }
 .card-buttons button { flex: 1; padding: 0 12px; white-space:nowrap; line-height:1.25; }
 .primary { background: var(--accent) !important; color: var(--on-accent) !important; border-color: var(--accent) !important; }
 .primary:hover { filter: brightness(.94); }
+.common-card button.copy-share { background:var(--accent-soft); color:var(--accent); border-color:transparent; }
+.common-card button.copy-share:hover { color:var(--card-text); border-color:var(--accent); }
 .editor-dialog {
   width: min(460px, calc(100vw - 32px));
   max-width: none;
@@ -510,6 +514,7 @@ button { font: inherit; cursor: pointer; }
 @media (max-width: 620px) { .common-grid { grid-template-columns: 1fr; } .common-footer { flex-direction: column; } }
 @media (max-width: 360px) { .card-main { gap: 6px; } .app-icon { width: 40px; height: 40px; } .card-actions { gap: 0; } .card-actions button { width: 24px; } }
 @media (prefers-reduced-motion: reduce) { .common-card { transition: none; transform: none !important; } }
+.common-panel .common-tools .action-btn { padding-inline: 14px; }
 .common-view-tools { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .common-result-count { font-size:12px; color:var(--card-text-muted); }
 .common-view-toggle { display:flex; gap:3px; padding:3px; border:1px solid var(--hairline); border-radius:10px; background:var(--surface-soft); }
