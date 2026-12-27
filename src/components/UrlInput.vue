@@ -32,6 +32,7 @@
             spellcheck="false"
             :aria-invalid="Boolean(urlError)"
             :aria-describedby="urlError ? 'url-error' : undefined"
+            @paste="pasteLinks"
             @keydown.enter.exact="handleEnter"
             @input="emitError('')"
           />
@@ -86,7 +87,9 @@
         <button type="button" class="starter-chip template-trigger" @click="templateOpen = true" aria-haspopup="dialog">
           <span class="starter-symbol" aria-hidden="true">＋</span>链接模板
         </button>
+        <button type="button" class="starter-chip" aria-haspopup="dialog" @click="batch = ''">批量转换</button>
       </div>
+      <component :is="BatchLinks" v-if="batch !== null" :initial="batch" @close="batch = null" />
       <p v-if="urlError" id="url-error" class="field-message error-message" role="alert">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/>
@@ -124,6 +127,7 @@
           </button>
         </div>
       </div>
+      <small class="target-details">{{ details }}</small>
       <button type="button" class="preview-url" :title="'复制并打开：' + shareUrl" :aria-label="'复制并打开分享链接：' + shareUrl" @click="$emit('goto', shareUrl)">
         <span class="preview-link-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none">
@@ -167,7 +171,26 @@
 import { ref, computed, onMounted, nextTick } from 'vue'
 import { createAsyncView } from '../composables/useAsyncView.js'
 
+import { extractShareTarget, getTargetOpenPolicy } from '../domain/linkCodec.js'
 const templateOpen=ref(false)
+const batch = ref(null)
+const { view: BatchLinks } = createAsyncView(
+  () => import('./BatchLinks.vue'), { label:'批量转换', cancel:() => { batch.value = null } },
+)
+function pasteLinks(event) {
+  const text = event.clipboardData?.getData('text/plain')?.trim()
+  if (!text) return
+  if (text.includes('\n')) { event.preventDefault(); batch.value = text; return }
+  const field = event.target
+  if (field.selectionStart !== 0 || field.selectionEnd !== field.value.length) return
+  const target = extractShareTarget(text)
+  if (target) { event.preventDefault(); fillExample(target) }
+}
+const details = computed(() => {
+  const policy = getTargetOpenPolicy(props.url)
+  const apps = { 'obsidian:':'Obsidian', 'vscode:':'VS Code', 'weixin:':'微信', 'orpheus:':'网易云音乐', 'http:':'网页', 'https:':'网页', 'mailto:':'邮件', 'sms:':'短信', 'tel:':'电话' }
+  return `${apps[policy.protocol] || '外部应用'} · ${policy.protocol} · ${props.shareUrl.length} 字符${policy.needsConfirmation ? ' · 未知协议，打开前需确认' : ''}`
+})
 const { view: LinkTemplateDialog } = createAsyncView(
   () => import('./LinkTemplateDialog.vue'), { label: '链接模板', cancel: () => { templateOpen.value = false } },
 )

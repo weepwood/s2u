@@ -14,6 +14,7 @@
       :search-query="searchQuery"
       :common-links="commonLinks"
       :save-bookmark="saveBookmark"
+      :manage-history="manageHistory"
       @update:search-query="$emit('update:searchQuery', $event)"
       @select="$emit('select', $event)"
       @delete="$emit('delete', $event)"
@@ -42,6 +43,7 @@ defineProps({
   showSettings: Boolean, commonLinks: { type: Array, required: true },
   saveBookmark: { type: Function, required: true },
   protection: { type: Object, required: true },
+  manageHistory: { type: Function, required: true },
 })
 defineEmits([
   'update:searchQuery', 'select', 'delete', 'clear', 'export',

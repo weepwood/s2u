@@ -32,7 +32,7 @@
         </button>
       </div>
       <footer class="command-footer">
-        <span>↑↓ 选择 · Enter 打开</span>
+        <span>Enter 打开 · Shift+Enter 复制原地址</span>
         <span>Ctrl / ⌘ + K 搜索</span>
       </footer>
     </div>
@@ -101,7 +101,11 @@ function onKeydown(event) {
   } else if (event.key === 'Enter') {
     event.preventDefault()
     const selected = matches.value[selectedIndex.value]
-    if (selected) activate(selected)
+    if (event.ctrlKey || event.metaKey || event.altKey) return
+    if (selected && event.shiftKey) {
+      emit('copy', selected.target)
+      dialog.value?.close()
+    } else if (selected) activate(selected)
   }
 }
 

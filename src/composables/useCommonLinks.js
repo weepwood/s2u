@@ -271,6 +271,11 @@ export function useCommonLinks(storage = globalThis.localStorage) {
     return { count: validated.length, added: added.length, duplicates: validated.length - added.length }
   }
 
+  function saveMany(entries) {
+    const items = entries.map((entry,index) => ({...entry,id:`batch-${index}`}))
+    return importJSON({format:EXPORT_FORMAT,version:VERSION,items})
+  }
+
   function importJSON(payload) {
     const summary = inspectImport(payload)
     if (!summary.added) return 0
@@ -323,5 +328,5 @@ export function useCommonLinks(storage = globalThis.localStorage) {
     if (!persist(merged)) throw new Error(storageError.value)
     return true
   }
-  return { links, storageError, load, save, move, reorder, renameTag, pin, remove, restoreDefaults, exportJSON, inspectImport, importJSON, validateSync, syncSnapshot, applySync }
+  return { links, storageError, load, save, saveMany, move, reorder, renameTag, pin, remove, restoreDefaults, exportJSON, inspectImport, importJSON, validateSync, syncSnapshot, applySync }
 }

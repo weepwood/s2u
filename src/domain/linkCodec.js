@@ -99,6 +99,22 @@ export function decodeShareTarget(hash) {
   }
 }
 
+export function extractShareTarget(input, base = getAppBaseUrl()) {
+  try {
+    const link = new URL(input)
+    if (!['http:', 'https:'].includes(link.protocol) || link.username || link.password || link.search || !link.hash) return ''
+    const allowed = [base, 'https://weepwood.github.io/s2u/', 'https://s2u2.netlify.app/']
+    if (!allowed.some(value => {
+      const app = new URL(value)
+      const same = 'Origin' in globalThis ? globalThis.Origin.from(link).isSameOrigin(globalThis.Origin.from(app)) : link.origin === app.origin
+      return same && link.pathname.replace(/\/+$/, '') === app.pathname.replace(/\/+$/, '')
+    })) return ''
+    const target = decodeShareTarget(link.hash)
+    if (!link.hash.startsWith('#target=') && !PROTOCOL_PATTERN.test(target)) return ''
+    return normalizeTarget(target).target
+  } catch { return '' }
+}
+
 export function getAppBaseUrl(currentHref = globalThis.location?.href ?? 'http://localhost/') {
   const configuredBase = import.meta.env?.VITE_PUBLIC_BASE_URL || import.meta.env?.BASE_URL || '/'
   const url = new URL(configuredBase, currentHref)

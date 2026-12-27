@@ -34,6 +34,15 @@
       <span aria-live="polite">{{ visibleHistory.length }} / {{ history.length }} 条</span>
     </div>
 
+    <div v-if="history.length" class="history-bulk">
+      <BaseSelect v-model="days" compact aria-label="时间范围" :options="[{value:'',label:'全部时间'},{value:'1',label:'24 小时内'},{value:'7',label:'7 天内'},{value:'30',label:'30 天内'}]" />
+      <BaseButton :aria-pressed="selecting" @click="selecting = !selecting">{{ selecting ? '退出多选' : '多选' }}</BaseButton>
+      <template v-if="selecting">
+        <BaseButton :disabled="!selection.length" @click="bulk('save')">收藏所选</BaseButton>
+        <BaseButton :disabled="!selection.length" @click="bulk('delete')">删除所选 ({{ selection.length }})</BaseButton>
+      </template>
+      <span v-if="feedback" role="status">{{ feedback }}</span>
+    </div>
     <EmptyState v-if="visibleHistory.length === 0" class="empty-state" :kind="history.length ? 'search' : 'history'"
       :title="history.length ? '没有找到匹配记录' : '还没有创建过链接'" :description="history.length ? '' : '复制链接后自动保存。'">
       <template v-if="history.length || searchQuery" #actions><BaseButton @click="clearFilters">清除搜索</BaseButton></template>
@@ -47,7 +56,8 @@
           type="button"
           class="history-main"
           :title="item.scheme"
-          @click="$emit('select', item.scheme)"
+          :aria-pressed="selecting ? selection.includes(item.scheme) : undefined"
+          @click="selectItem(item.scheme)"
         >
           <span class="scheme-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none">
@@ -69,7 +79,7 @@
           </span>
         </button>
 
-        <div class="history-actions">
+        <div v-if="!selecting" class="history-actions">
         <button type="button" class="history-bookmark" :aria-label="isBookmarked(item.scheme) ? '已收藏 ' + item.scheme : '收藏 ' + item.scheme"
           :title="isBookmarked(item.scheme) ? '已在常用链接中' : '添加到常用链接'"
           :disabled="isBookmarked(item.scheme)" @click="beginBookmark(item.scheme)">
@@ -126,13 +136,36 @@ const props=defineProps({
   searchQuery: { type: String, default: '' },
   commonLinks: {type:Array,default:()=>[]},
   saveBookmark: {type:Function,required:true},
+  manageHistory: {type:Function,required:true},
 })
 
 const emit=defineEmits(['update:searchQuery', 'select', 'delete', 'export', 'importFile'])
 const protocol=ref(''),order=ref('recent')
 const protocols=computed(()=>[...new Set(props.history.map(historyProtocol))].sort())
 watch(protocols,values=>{if(protocol.value&&!values.includes(protocol.value))protocol.value=''})
-const visibleHistory=computed(()=>selectHistoryView(props.history,{query:props.searchQuery,protocol:protocol.value,order:order.value}))
+const days = ref(''), selecting = ref(false), selection = ref([]), feedback = ref('')
+const visibleHistory = computed(() => {
+  const cutoff = days.value ? Date.now() - Number(days.value) * 86400000 : 0
+  return selectHistoryView(props.history.filter(item => item.recently >= cutoff), {query:props.searchQuery,protocol:protocol.value,order:order.value})
+})
+watch([visibleHistory,selecting], () => { selection.value = []; feedback.value = ''; renderLimit.value = PAGE_SIZE })
+function selectItem(target) {
+  if (!selecting.value) return emit('select',target)
+  const chosen = selection.value
+  selection.value = chosen.includes(target) ? chosen.filter(value => value !== target) : [...chosen,target]
+  feedback.value = ''
+}
+function bulk(action) {
+  const targets = [...selection.value]
+  if (!targets.length) return
+  if (action === 'delete' && !confirm(`删除选中的 ${targets.length} 条历史？`)) return
+  try {
+    const message = props.manageHistory(action, action === 'save'
+      ? targets.map(target => ({ name:historyBookmarkName(target),target })) : targets)
+    selection.value = []
+    nextTick(() => { feedback.value = message })
+  } catch (error) { feedback.value = error.message }
+}
 const PAGE_SIZE=60
 const renderLimit=ref(PAGE_SIZE)
 const renderedHistory=computed(()=>visibleHistory.value.slice(0,renderLimit.value))
@@ -146,7 +179,7 @@ async function showMore(){
   // 新记录在按钮之前插入，将焦点移至下一条，键盘用户不会跳过内容。
   list.value?.$el?.querySelectorAll('.history-main')[previous]?.focus({preventScroll:true})
 }
-function clearFilters(){protocol.value='';emit('update:searchQuery','')}
+function clearFilters(){days.value='';protocol.value='';emit('update:searchQuery','')}
 const bookmarkDialog=ref(null),bookmarkTarget=ref(''),bookmarkName=ref(''),bookmarkError=ref('')
 const targets=computed(()=>new Set(props.commonLinks.map(item=>item.target)))
 // 历史和收藏在存储入口已规范化；外部输入仍在 beginBookmark 重新校验。
@@ -186,6 +219,13 @@ function formatDate(timestamp) {
 </script>
 
 <style scoped>
+.history-bulk { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13px; color:var(--card-text-muted); }
+.history-main[aria-pressed] { grid-column:1/-1; }
+.history-main[aria-pressed] .open-icon { display:none; }
+.history-main[aria-pressed]::after { content:'○'; color:var(--card-text-muted); }
+.history-main[aria-pressed=true]::after { content:'✓'; color:var(--accent); }
+.history-main[aria-pressed=true] { box-shadow:inset 0 0 0 2px var(--accent); border-radius:var(--radius-control); }
+@media(pointer:coarse){.history-bulk button {min-height:44px}}
 .total-badge {
   min-height: 30px;
   padding: 0 10px;

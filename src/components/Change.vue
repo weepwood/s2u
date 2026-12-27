@@ -128,6 +128,7 @@
             :search-query="searchQuery"
             :common-links="commonLinks"
             :save-bookmark="saveHistoryBookmark"
+            :manage-history="manageHistory"
             :show-settings="showSettings"
             @update:search-query="searchQuery = $event"
             @select="toHistoryUrl"
@@ -187,7 +188,7 @@
       @cancel-workspace="clearWorkspacePreview" @export-before-restore="exportBeforeRestore" @export-before-conflict="exportBeforeConflict"
       @connect="connectGist" @sync="syncGist" @disconnect="disconnectGist"
       @export-backup="exportGistRecovery" @export-bundle="exportGistBundle" @restore="restoreGistRecovery" @test="testGistConnection" />
-    <CommandPalette v-if="commandPaletteOpen" :common-links="commonLinks" :history="history"
+    <component :is="CommandPalette" v-if="commandPaletteOpen" :common-links="commonLinks" :history="history"
       @close="commandPaletteOpen = false" @open="openCommonLink" @copy="copyCommonRaw" />
     <component :is="QrShareDialog" v-if="qrShareUrl" :share-url="qrShareUrl" @close="qrShareUrl = ''" />
     <component :is="ShortcutHelp" v-if="helpOpen" @close="closeHelp" />
@@ -202,7 +203,9 @@ import ThemeToggle from './ThemeToggle.vue'
 import UrlInput from './UrlInput.vue'
 import ClosePanel from './ClosePanel.vue'
 import Toast from './Toast.vue'
-import CommandPalette from './CommandPalette.vue'
+const { view: CommandPalette } = createAsyncView(
+  () => import('./CommandPalette.vue'), {label:'快捷启动', cancel:() => { commandPaletteOpen.value = false }},
+)
 import { useDarkMode } from '../composables/useDarkMode.js'
 import { useHistory } from '../composables/useHistory.js'
 import { useCommonLinks } from '../composables/useCommonLinks.js'
@@ -216,7 +219,7 @@ import { useWorkspaceNavigation } from '../composables/workspace/useWorkspaceNav
 import { useHistoryActions } from '../composables/workspace/useHistoryActions.js'
 import { getAppBaseUrl } from '../domain/linkCodec.js'
 
-// 低频资源共享加载、预取、错误恢复和超时策略；快捷启动保持同步加载。
+// 低频资源共享加载、预取、错误恢复和超时策略。
 const { view: HistoryWorkspace, warm: warmHistory } = createAsyncView(
   () => import('./HistoryWorkspace.vue'), { label: '历史记录', panelId: 'history-panel', labelledBy: 'history-tab' },
 )
@@ -258,6 +261,18 @@ let toastKey = 0
 function showToast(message, type = 'info', duration = 2500) {
   toastKey++
   toast.value = { message, type, duration, key: toastKey }
+}
+
+function manageHistory(action, targets) {
+  if (action === 'delete') {
+    if (!historyStore.removeMany(targets)) throw new Error(storageError.value)
+    autoSync()
+    showToast(`已删除 ${targets.length} 条记录`, 'info')
+    return ''
+  }
+  const added = commonStore.saveMany(targets)
+  if (added < 0) throw new Error(commonStorageError.value)
+  return `新增 ${added} 条收藏，跳过 ${targets.length - added} 条重复链接`
 }
 
 function notifyStorageError() {
