@@ -19,7 +19,7 @@
 .app-shell .url-input-panel .preview-url:hover { background: var(--accent-soft); }
 .app-shell .url-input-panel .preview-url-text { line-height: 1.65; }
 @media (pointer:coarse) {
-  .app-shell .url-input-panel .starter-chip { min-height:44px; }
+  .app-shell .url-input-panel .starter-links .starter-chip { min-width:44px; min-height:44px; }
   .app-shell .url-input-panel .text-input { font-size:16px; }
 }
 .app-shell .starter-links {
@@ -59,7 +59,9 @@
   border-radius: 9px; border: 1px solid var(--hairline);
   background: var(--surface-soft); color: var(--card-text-soft);
   font: inherit; font-size: 11px; font-weight: 650; cursor: pointer;
-  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+}
+.app-shell :is(.starter-chip, .quiet-tool, .preview-open) {
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease, transform 150ms ease;
 }
 .app-shell .starter-symbol { font-size: 12px; font-weight: 800; color: var(--accent); }
 .app-shell .starter-chip:hover,

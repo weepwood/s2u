@@ -68,7 +68,7 @@
   clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
 .app-shell .header-actions :is(.github-link, .shortcut-help-trigger, .launch-trigger, .cloud-trigger) svg,
-.app-shell .header-actions .theme-toggle .icon-wrap svg { width: 17px; height: 17px; }
+.app-shell .header-actions .theme-toggle .icon-wrap svg { width: 16px; height: 16px; }
 .app-shell .header-actions .theme-toggle .icon-wrap { width: 24px; height: 24px; border-radius: 7px; background: transparent; }
 .app-shell .header-actions .launch-trigger {
   display: inline-flex; justify-content: center; gap: 9px; width: auto; padding: 0 10px;
@@ -185,4 +185,7 @@
   .app-shell { --header-control-size:44px; }
   .app-shell .mode-tabs button { min-height:44px; }
   .app-shell .header-actions { gap:4px; }
+}
+@media (max-width: 360px) and (pointer: coarse) {
+  .app-shell .header-actions { gap: 2px; }
 }
