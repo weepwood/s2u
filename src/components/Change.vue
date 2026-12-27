@@ -6,9 +6,7 @@
     <header class="app-header">
       <a class="brand" :href="`${origin}/`" aria-label="Scheme to URL 首页">
         <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none">
-            <path d="M8.5 15.5 15.5 8.5M7 10H5.75A3.75 3.75 0 0 0 2 13.75v2.5A3.75 3.75 0 0 0 5.75 20h2.5A3.75 3.75 0 0 0 12 16.25V15m0-6V7.75A3.75 3.75 0 0 1 15.75 4h2.5A3.75 3.75 0 0 1 22 7.75v2.5A3.75 3.75 0 0 1 18.25 14H17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
+          <LinkIcon aria-hidden="true" :stroke-width="1.8" />
         </span>
         <span class="brand-copy">
           <strong>Scheme to URL</strong>
@@ -16,22 +14,8 @@
       </a>
 
       <div class="header-actions">
-        <button v-if="!showCloseMsg"
-          type="button"
-          class="launch-trigger"
-          aria-label="打开快捷启动命令面板"
-          aria-keyshortcuts="Control+K Meta+K"
-          @click="commandPaletteOpen = true"
-        >
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle cx="10.8" cy="10.8" r="6.6" stroke="currentColor" stroke-width="1.8"/>
-            <path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-          </svg>
-          <span>快捷启动</span>
-          <kbd>Ctrl / ⌘ K</kbd>
-        </button>
         <button v-if="!showCloseMsg" class="cloud-trigger" type="button" aria-label="打开云同步设置" :title="pending ? '有待同步的修改' : '云端同步'" :data-status="syncStatus" @click="openSyncSettings">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7.5 17A4.5 4.5 0 1 1 8 8a6.5 6.5 0 0 1 12.2 3.1A3 3 0 0 1 19 17H7.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span v-if="pending || syncStatus" class="cloud-dot" aria-hidden="true"></span>
+          <CloudIcon aria-hidden="true" :stroke-width="1.8" /><span v-if="pending || syncStatus" class="cloud-dot" aria-hidden="true"></span>
         </button>
         <a class="github-link" href="https://github.com/weepwood/s2u" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -39,14 +23,11 @@
           </svg>
           <span>GitHub</span>
         </a>
-        <button ref="helpTrigger" type="button" class="shortcut-help-trigger"
-          @pointerenter="warmShortcutHelp" @focus="warmShortcutHelp"
-          aria-label="查看快捷键" title="查看键盘快捷键（?）" @click="helpOpen = true">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" />
-            <path d="M9.6 9a2.6 2.6 0 1 1 4.4 1.9c-1.2 1-2 1.4-2 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-            <path d="M12 17.2h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-          </svg>
+        <button
+ref="helpTrigger" type="button" class="shortcut-help-trigger"
+          aria-label="查看快捷键" title="查看键盘快捷键（?）"
+          @pointerenter="warmShortcutHelp" @focus="warmShortcutHelp" @click="helpOpen = true">
+          <CircleHelpIcon aria-hidden="true" :stroke-width="1.8" />
         </button>
         <ThemeToggle :dark-mode="darkMode" @toggle="toggleDark" />
       </div>
@@ -65,9 +46,7 @@
             aria-controls="create-panel"
             @click="switchPanel('create')"
           >
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-            </svg>
+            <PlusIcon aria-hidden="true" :stroke-width="1.8" />
             创建链接
           </button>
           <button
@@ -82,9 +61,7 @@
             @focus="warmPanel('history')"
             @click="switchPanel('history')"
           >
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M12 8v4l2.5 1.5M4.93 5.93A9 9 0 1 1 3 11.5M3 5v5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
+            <HistoryIcon aria-hidden="true" :stroke-width="1.8" />
             历史记录
             <span v-if="history.length" class="tab-count">{{ history.length }}</span>
           </button>
@@ -100,9 +77,7 @@
             @focus="warmPanel('common')"
             @click="switchPanel('common')"
           >
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M5 7h14M5 12h14M5 17h14M8 5v14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-            </svg>
+            <BookmarkIcon aria-hidden="true" :stroke-width="1.8" />
             常用链接
             <span class="tab-count">{{ commonLinks.length }}</span>
           </button>
@@ -121,13 +96,15 @@
             @cancel="cancelClose"
           />
 
-          <component :is="HistoryWorkspace"
-            v-else-if="activePanel === 'history'"
+          <component
+:is="HistoryWorkspace" v-else-if="activePanel === 'history'"
             key="history"
+            :protection="historyStore"
             :history="history"
             :search-query="searchQuery"
             :common-links="commonLinks"
             :save-bookmark="saveHistoryBookmark"
+            :manage-history="manageHistory"
             :show-settings="showSettings"
             @update:search-query="searchQuery = $event"
             @select="toHistoryUrl"
@@ -145,7 +122,8 @@
             role="tabpanel"
             aria-labelledby="common-tab"
           >
-            <component :is="CommonLinksPanel"
+            <component
+:is="CommonLinksPanel"
               ref="commonPanel"
               :items="commonLinks"
               @save="saveCommonLink"
@@ -181,28 +159,27 @@
       </div>
     </section>
 
-    <component :is="SettingsPanel" v-if="showSettings" :cloud="cloud" :workspace-preview="workspacePreview" :workspace="workspace.id" :profiles="workspaceProfiles" @close="closeSyncSettings"
+    <component
+:is="SettingsPanel" v-if="showSettings" :cloud="cloud" :workspace-preview="workspacePreview" :workspace="workspace.id" :profiles="workspaceProfiles" @close="closeSyncSettings"
       @switch-workspace="switchWorkspace" @create-workspace="addWorkspace"
       @export-workspace="exportWorkspace" @preview-workspace="previewWorkspace" @restore-workspace="restoreWorkspace"
       @cancel-workspace="clearWorkspacePreview" @export-before-restore="exportBeforeRestore" @export-before-conflict="exportBeforeConflict"
       @connect="connectGist" @sync="syncGist" @disconnect="disconnectGist"
       @export-backup="exportGistRecovery" @export-bundle="exportGistBundle" @restore="restoreGistRecovery" @test="testGistConnection" />
-    <CommandPalette v-if="commandPaletteOpen" :common-links="commonLinks" :history="history"
-      @close="commandPaletteOpen = false" @open="openCommonLink" @copy="copyCommonRaw" />
     <component :is="QrShareDialog" v-if="qrShareUrl" :share-url="qrShareUrl" @close="qrShareUrl = ''" />
     <component :is="ShortcutHelp" v-if="helpOpen" @close="closeHelp" />
-    <Toast :message="toast.message" :type="toast.type" :duration="toast.duration" :key="toast.key" />
+    <Toast :key="toast.key" :message="toast.message" :type="toast.type" :duration="toast.duration" />
   </main>
 </template>
 
 <script setup>
+import { Bookmark as BookmarkIcon, CircleHelp as CircleHelpIcon, Cloud as CloudIcon, History as HistoryIcon, Link as LinkIcon, Plus as PlusIcon } from '@lucide/vue'
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { createAsyncView } from '../composables/useAsyncView.js'
 import ThemeToggle from './ThemeToggle.vue'
 import UrlInput from './UrlInput.vue'
 import ClosePanel from './ClosePanel.vue'
 import Toast from './Toast.vue'
-import CommandPalette from './CommandPalette.vue'
 import { useDarkMode } from '../composables/useDarkMode.js'
 import { useHistory } from '../composables/useHistory.js'
 import { useCommonLinks } from '../composables/useCommonLinks.js'
@@ -216,7 +193,7 @@ import { useWorkspaceNavigation } from '../composables/workspace/useWorkspaceNav
 import { useHistoryActions } from '../composables/workspace/useHistoryActions.js'
 import { getAppBaseUrl } from '../domain/linkCodec.js'
 
-// 低频资源共享加载、预取、错误恢复和超时策略；快捷启动保持同步加载。
+// 低频资源共享加载、预取、错误恢复和超时策略。
 const { view: HistoryWorkspace, warm: warmHistory } = createAsyncView(
   () => import('./HistoryWorkspace.vue'), { label: '历史记录', panelId: 'history-panel', labelledBy: 'history-tab' },
 )
@@ -260,6 +237,18 @@ function showToast(message, type = 'info', duration = 2500) {
   toast.value = { message, type, duration, key: toastKey }
 }
 
+function manageHistory(action, targets) {
+  if (action === 'delete') {
+    if (!historyStore.removeMany(targets)) throw new Error(storageError.value)
+    autoSync()
+    showToast(`已删除 ${targets.length} 条记录`, 'info')
+    return ''
+  }
+  const added = commonStore.saveMany(targets)
+  if (added < 0) throw new Error(commonStorageError.value)
+  return `新增 ${added} 条收藏，跳过 ${targets.length - added} 条重复链接`
+}
+
 function notifyStorageError() {
   if (!storageError.value) return
   showToast(storageError.value, 'error', 4000)
@@ -282,7 +271,7 @@ const {
 } = useBookmarkActions({commonStore, commonPanel, origin, addHistory, autoSync, notifyStorageError, showToast})
 const { deleteHistoryItem, invalidHistory, onImportFile } = useHistoryActions({historyStore, showToast, notifyStorageError, autoSync})
 const {
-  commandPaletteOpen, helpOpen, helpTrigger, activePanel, switchDirection, prepareLeavingPanel, activateEnteringPanel,
+  helpOpen, helpTrigger, activePanel, switchDirection, prepareLeavingPanel, activateEnteringPanel,
   switchPanel, handleTabNavigation, closeHelp, handleKeydown,
 } = useWorkspaceNavigation({url, urlError, copy})
 
@@ -300,6 +289,8 @@ onMounted(() => {
 
   const hasSavedConfig = loadConfig()
   if (workspace.unavailable) showToast('无法读取工作区，请检查浏览器存储权限', 'error', 5000)
+  window.addEventListener('storage', refreshHistory)
+  window.addEventListener('pageshow', refreshHistory)
   startRedirectLifecycle()
   startSyncLifecycle()
   if (window.location.hash) {
@@ -311,7 +302,14 @@ onMounted(() => {
   }
 })
 
+function refreshHistory(event) {
+  if (event.key && !event.key.endsWith('scheme_history')) return
+  if (!historyStore.refresh()) notifyStorageError()
+}
+
 onBeforeUnmount(() => {
+  window.removeEventListener('storage', refreshHistory)
+  window.removeEventListener('pageshow', refreshHistory)
   stopRedirectLifecycle()
   cleanupClipboard()
   stopSyncLifecycle()

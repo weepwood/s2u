@@ -54,7 +54,7 @@ export function useWorkspaceRecovery({ workspace, cloud, historyStore, commonSto
       const incoming = parseWorkspaceBackup(raw, {inspectHistory:inspectImport, validateCommon:validateCommonSync})
       const plan = planWorkspaceRestore(currentWorkspace(), incoming, validateCommonSync)
       workspaceIncoming = incoming
-      workspacePreview.value = { ...plan.summary, name:file.name }
+      workspacePreview.value = { ...plan.summary, changes:historyStore.previewMerge?.(plan.history), name:file.name }
     } catch (error) {
       if (generation === previewGeneration) workspacePreview.value = {error:error.message}
     }
@@ -63,6 +63,7 @@ export function useWorkspaceRecovery({ workspace, cloud, historyStore, commonSto
     if (!workspaceIncoming || isBusy()) return
     if (storageError.value || commonStorageError.value) { workspacePreview.value = {error:'本机存在存储异常，已停止恢复'}; return }
     try {
+      if (historyStore.refresh?.(true) === false) throw new Error('历史已更改，请重新预览')
       const before = currentWorkspace()
       const plan = planWorkspaceRestore(before, workspaceIncoming, validateCommonSync)
       if (!confirm('合并 ' + plan.summary.history + ' 条历史、' + plan.summary.tombstones + ' 个删除标记，新增 ' + plan.summary.added + ' 条收藏？已有同地址收藏保持不变，历史删除标记仍有效。恢复前保存快照，并暂停自动同步。')) return

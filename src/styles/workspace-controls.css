@@ -5,10 +5,10 @@
   flex-wrap: nowrap; min-height: 36px; min-width: 0;
 }
 .app-shell .panel-head h2 {
-  margin: 0; color: var(--card-text); font-size: 23px; line-height: 1.35;
-  letter-spacing: -.025em; font-weight: 680;
+  margin: 0; color: var(--card-text); font-size: clamp(22px, 3vw, 26px); line-height: 1.4;
+  letter-spacing: -.02em; font-weight: 650;
 }
-.app-shell .panel-meta { flex: none; font-size: 11px; }
+.app-shell .panel-meta { flex: none; font-size: 12px; }
 .app-shell .panel-head .action-btn { height: 36px; min-height: 36px; }
 .app-shell .panel-head > div { min-width: 0; }
 .app-shell .panel-toolbar {
@@ -23,7 +23,15 @@
   box-shadow: inset 0 1px 2px rgba(26, 40, 77, .025);
   transition: border-color var(--motion-fast) ease, box-shadow var(--motion-fast) ease, background var(--motion-fast) ease;
 }
-.app-shell .control-field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.app-shell .control-field:hover { border-color: color-mix(in srgb, var(--accent) 48%, var(--hairline)); }
+.app-shell .control-field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.app-shell .url-input-panel .copy-btn {
+  font-size: 14px; gap: 6px;
+  transition: background-color 150ms ease, box-shadow 150ms ease, transform 150ms ease, opacity 150ms ease;
+}
+.app-shell .url-input-panel .copy-btn:disabled:not(.copied):not(.failed) {
+  background: var(--accent-soft); color: var(--accent); border-color: transparent; opacity: 1;
+}
 .app-shell .control-field.error { border-color: var(--danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 10%, transparent); }
 .app-shell .control-field__icon {
   flex: 0 0 var(--control-icon-slot); display: grid; place-items: center; color: var(--card-text-muted);
@@ -48,10 +56,18 @@
   min-height: 36px; padding: 0 10px; border: 1px solid var(--hairline); border-radius: var(--radius-control);
   background: var(--surface-elevated); color: var(--card-text-soft); font: inherit; font-size: 13px;
   font-weight: 600; white-space: nowrap; cursor: pointer;
-  transition: background var(--motion-fast) ease, border-color var(--motion-fast) ease, color var(--motion-fast) ease;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
 }
 .app-shell .action-btn svg { width: 16px; height: 16px; flex: none; }
-.app-shell .action-btn:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--hairline-strong); color: var(--card-text); }
+@media (hover: hover) and (pointer: fine) {
+  .app-shell .action-btn:not(.action-btn--primary, :disabled):hover,
+  .app-shell .starter-links .starter-chip:hover,
+  .app-shell .quiet-tool:not(:disabled):hover {
+    background-color: color-mix(in srgb, var(--accent) 6%, transparent);
+    border-color: var(--hairline-strong);
+    color: var(--accent);
+  }
+}
 .app-shell .panel-toolbar .action-btn { height: var(--control-height); min-width: 92px; padding: 0 14px; }
 .app-shell .action-btn--primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-size: 13px; }
 .app-shell .action-btn--primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--on-accent); }
@@ -67,6 +83,7 @@
 .app-shell .common-footer, .app-shell .history-footer { padding-top: 14px; }
 @media (max-width: 640px) {
   .app-shell .panel-toolbar { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .app-shell .input-row { gap: 10px; }
   .app-shell .panel-toolbar-actions .action-btn { height: 40px; }
   .app-shell .panel-head h2 { font-size: 21px; }
   .app-shell .panel-stack { gap: 16px; }
@@ -81,7 +98,8 @@
 @media (pointer: coarse) {
   .app-shell .control-field__input, .app-shell dialog input:not([type=checkbox]):not([type=file]) { font-size:16px; }
   .app-shell .control-field__clear { width:44px; height:44px; margin-right:3px; }
-  .app-shell .panel-toolbar-actions .action-btn, .app-shell .panel-head .action-btn { min-height:44px; }
+  .app-shell .action-btn, .app-shell .panel-head .action-btn,
+  .app-shell .history-footer .footer-actions button, .app-shell .common-panel .common-tags button { min-height:44px; }
   .app-shell .panel-head:has(.action-btn) { height:auto; min-height:44px; }
   .app-shell :is(.starter-chip,.preview-open) { min-height:44px; }
 }

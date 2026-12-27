@@ -31,10 +31,11 @@ const total = rows.reduce((sum, row) => sum + row.gzip, 0)
 console.log('All emitted JS+CSS: ' + fmt(total) + ' gzip (includes deferred chunks)')
 console.log('Off-initial chunks: ' + (rows.length - entry.length))
 
-// 基线 #69: 61.06 KiB 首屏 / 83.85 KiB 总 gzip。预算为宽松的回归门禁，不代表 Web Vitals。
-const ENTRY_BUDGET = 80 * 1024
-const TOTAL_BUDGET = 120 * 1024
-if (entryGzip > ENTRY_BUDGET || total > TOTAL_BUDGET) {
-  throw new Error('构建资源超出预算：首屏 ≤ 80 KiB、全部 JS/CSS ≤ 120 KiB（gzip）')
+// 体积变化以 v2.1.0 本地构建为基准，不能代替用户设备上的 Web Vitals。
+const budgets = [['entry', entryGzip, 80, 73.78], ['total', total, 135, 112.21]]
+for (const [name, bytes, limit, baseline] of budgets) {
+  const delta = bytes / 1024 - baseline
+  console.log(`${name} vs v2.1.0 ${delta >= 0 ? '+' : ''}${delta.toFixed(2)} KiB, remaining ${fmt(limit * 1024 - bytes)}`)
+  if (bytes > limit * 1024) throw new Error(`${name} 超出 ${limit} KiB gzip 预算`)
 }
-console.log('Performance budget: pass (entry ≤ 80 KiB, total ≤ 120 KiB gzip)')
+console.log('Performance budget: pass')

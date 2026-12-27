@@ -42,11 +42,13 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .app-shell :is(.history-item, .recent-item):hover { transform: translateY(-1px); }
-  .app-shell .content-card button:not(:disabled):active { transform: scale(.985); }
+  .app-shell .content-card :is(.action-btn, .starter-chip, .quiet-tool, .preview-open):enabled:active {
+    transform: translateY(1px);
+  }
 }
 .app-shell .content-card button:focus-visible,
 .app-shell .header-actions :is(a, button):focus-visible {
-  outline: 2px solid var(--accent); outline-offset: 3px;
+  outline: 2px solid var(--accent); outline-offset: 2px;
 }
 
 .app-shell dialog[open] { animation: s2u-dialog-appear var(--motion-dialog-duration) var(--motion-gentle) backwards; }

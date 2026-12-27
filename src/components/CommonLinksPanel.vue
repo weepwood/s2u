@@ -20,9 +20,7 @@
             <h3 id="common-editor-title">{{ editingId ? '编辑常用链接' : '添加常用链接' }}</h3>
           </div>
           <button class="dialog-close" type="button" aria-label="关闭弹窗" @click="cancelEdit">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M6 6 18 18M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
-            </svg>
+            <XIcon aria-hidden="true" :stroke-width="1.8" />
           </button>
         </header>
         <div class="editor-fields">
@@ -51,7 +49,7 @@
                 上传应用图标
                 <input ref="iconInput" type="file" accept="image/png,image/jpeg,image/webp" aria-label="上传应用图标" @change="selectIcon" />
               </label>
-              <button type="button" @click="clearCustomIcon" :disabled="!icon">恢复内置/默认图标</button>
+              <button type="button" :disabled="!icon" @click="clearCustomIcon">恢复内置/默认图标</button>
               <small>PNG/JPEG/WebP · ≤ 1 MB · 本地处理</small>
             </div>
           </div>
@@ -86,23 +84,24 @@
 
     <div class="common-toolbar panel-toolbar">
       <SearchField v-model="search" class="common-search" input-type="search" label="搜索常用链接" placeholder="搜索应用名称或 URL" clear-label="清除常用链接搜索" />
-      <div class="common-tools panel-toolbar-actions">
-        <button class="action-btn" type="button" @click="$emit('export')">导出 JSON</button>
-        <button class="action-btn" type="button" @click="triggerImport">导入 JSON</button>
-        <input ref="importInput" type="file" accept=".json,application/json" class="visually-hidden-import" aria-label="选择常用链接备份文件" @change="selectImport" />
-      </div>
-    </div>
-    <div class="common-view-tools">
-      <span class="common-result-count" aria-live="polite">{{ visibleItems.length }} / {{ items.length }} 个链接</span>
+      <div class="common-view-tools">
+        <button type="button" class="quiet-tool disclosure" :aria-expanded="backupOpen" aria-controls="bookmark-backup" @click="backupOpen = !backupOpen">备份</button>
       <div class="common-view-toggle" role="group" aria-label="收藏显示方式">
         <button type="button" :aria-pressed="view === 'grid'" aria-label="网格视图" title="网格视图" @click="view = 'grid'">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="4" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.7"/><rect x="4" y="14" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="14" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.7"/></svg>
+          <LayoutGridIcon aria-hidden="true" :stroke-width="1.8" />
         </button>
         <button type="button" :aria-pressed="view === 'list'" aria-label="列表视图" title="列表视图" @click="view = 'list'">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.1M4 12h.1M4 18h.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <ListIcon aria-hidden="true" :stroke-width="1.8" />
         </button>
       </div>
     </div>
+    </div>
+    <div v-show="backupOpen" id="bookmark-backup" class="common-tools panel-toolbar-actions">
+      <button class="action-btn" type="button" @click="$emit('export')">导出 JSON</button>
+      <button class="action-btn" type="button" @click="triggerImport">导入 JSON</button>
+      <input ref="importInput" type="file" accept=".json,application/json" class="visually-hidden-import" aria-label="选择常用链接备份文件" @change="selectImport" />
+    </div>
+    <span v-if="search || selectedTag" class="common-result-count" aria-live="polite">{{ visibleItems.length }} / {{ items.length }} 个链接</span>
     <div v-if="availableTags.length" class="common-tags" aria-label="按标签筛选">
       <button type="button" :aria-pressed="selectedTag === ''" @click="selectedTag = ''">全部</button>
       <button v-for="tag in availableTags" :key="tag" type="button" :aria-pressed="tagKey(selectedTag) === tagKey(tag)" :title="tag + ' · ' + tagCount(tag) + ' 条'" @click="selectedTag = tag">{{ tag }}</button>
@@ -138,22 +137,23 @@
         </div>
         <div class="card-actions" role="group" :aria-label="'管理 ' + item.name">
           <button type="button" :aria-label="'复制 ' + item.name + ' 原始链接'" title="复制原始链接" @click="$emit('copy-raw', item.target)">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="1.7"/></svg>
+              <CopyIcon aria-hidden="true" :stroke-width="1.8" />
             </button>
             <button type="button" :aria-label="'编辑 ' + item.name" title="编辑" @click="beginEdit(item)">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m4 16 11-11 4 4L8 20H4v-4Zm9-9 4 4" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+              <PencilIcon aria-hidden="true" :stroke-width="1.8" />
             </button>
             <button type="button" :aria-label="'删除 ' + item.name" title="删除" @click="removeItem(item)">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+              <Trash2Icon aria-hidden="true" :stroke-width="1.8" />
             </button>
         </div>
         <div class="card-buttons">
-          <button type="button" @click="requestOpen(item.target)" :aria-label="'打开 ' + item.name">打开</button>
-          <button class="primary" type="button" @click="$emit('copy', item)" :aria-label="'复制 ' + item.name + ' 分享链接'">复制分享链接</button>
+          <button type="button" :aria-label="'打开 ' + item.name" @click="requestOpen(item.target)">打开</button>
+          <button class="copy-share" type="button" :aria-label="'复制 ' + item.name + ' 分享链接'" @click="$emit('copy', item)">复制分享链接</button>
         </div>
       </article>
     </TransitionGroup>
-    <EmptyState v-else class="empty-common" :kind="items.length ? 'search' : 'bookmark'"
+    <EmptyState
+v-else class="empty-common" :kind="items.length ? 'search' : 'bookmark'"
       :title="items.length ? '没有匹配的链接' : '还没有常用链接'">
       <template #actions>
         <BaseButton v-if="items.length" @click="search = ''; selectedTag = ''">清除筛选</BaseButton>
@@ -169,7 +169,9 @@
 </template>
 
 <script setup>
+import { Copy as CopyIcon, LayoutGrid as LayoutGridIcon, List as ListIcon, Pencil as PencilIcon, Trash2 as Trash2Icon, X as XIcon } from '@lucide/vue'
 import { ref, computed, watch } from 'vue'
+import { tagKey, indexTags, filterBookmarks } from '../domain/bookmarkView.js'
 import BaseButton from './ui/BaseButton.vue'
 import EmptyState from './ui/EmptyState.vue'
 import BaseInput from './ui/BaseInput.vue'
@@ -209,29 +211,19 @@ function copyPendingRaw() {
   if (pendingTarget.value) emit('copy-raw', pendingTarget.value)
 }
 
+const backupOpen = ref(false)
 const search = ref('')
 const selectedTag = ref('')
 const view = ref('grid')
 const managedTag = ref(''), newTag = ref(''), tagError = ref('')
-const tagKey = value => String(value || '').toLowerCase()
-const availableTags = computed(() => {
-  const tags = new Map()
-  for (const item of props.items) for (const tag of item.tags || []) if (!tags.has(tagKey(tag))) tags.set(tagKey(tag),tag)
-  return [...tags.values()].sort((a,b)=>a.localeCompare(b,'zh'))
-})
-const tagCount = tag => props.items.filter(item=>(item.tags || []).some(value=>tagKey(value)===tagKey(tag))).length
+const tagIndex = computed(() => indexTags(props.items))
+const availableTags = computed(() => tagIndex.value.names)
+const tagCount = tag => tagIndex.value.count(tag)
 watch(availableTags, next => {
   if (selectedTag.value && !next.some(tag=>tagKey(tag)===tagKey(selectedTag.value))) selectedTag.value = ''
   if (managedTag.value && !next.some(tag=>tagKey(tag)===tagKey(managedTag.value))) { managedTag.value='';newTag.value='';tagError.value='' }
 })
-const visibleItems = computed(() => {
-  const terms = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
-  return props.items.filter(item => {
-    if (selectedTag.value && !(item.tags || []).some(tag=>tagKey(tag)===tagKey(selectedTag.value))) return false
-    const haystack = [item.name,item.target,...(item.tags || [])].join(' ').toLowerCase()
-    return terms.every(term=>haystack.includes(term))
-  })
-})
+const visibleItems = computed(() => filterBookmarks(props.items,search.value,selectedTag.value))
 function beginTagEdit() { newTag.value=managedTag.value;tagError.value='' }
 function submitTag(remove) {
   const name=managedTag.value, next=remove?'':newTag.value.trim()
@@ -412,7 +404,8 @@ button { font: inherit; cursor: pointer; }
 .add-button:hover, .card-buttons button:hover { border-color: var(--accent); }
 .visually-hidden-import { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
 .common-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.common-card { position: relative; padding: 17px; border: 1px solid var(--hairline); border-radius: 18px; background: var(--surface-soft); min-width: 0; display: flex; flex-direction: column; gap: 13px; transition: border-color .2s, transform .2s; }
+.common-card { position: relative; padding: 17px; border: 1px solid var(--hairline); border-radius: 15px; background: var(--card-bg-solid); min-width: 0; display: flex; flex-direction: column; gap: 16px; transition: border-color .2s, box-shadow .2s, transform .2s; }
+.common-card:is(:hover, :focus-within) { border-color: var(--hairline-strong); box-shadow: var(--shadow-sm); }
 @media(hover:hover) and (pointer:fine) { .common-card:hover { border-color:var(--hairline-strong); transform:translateY(-1px); } }
 .card-main { display: flex; align-items: center; min-width: 0; gap: 11px; }
 .app-icon { width: 52px; height: 52px; flex-shrink: 0; display: grid; place-items: center; overflow: hidden; border-radius: 13px; background: var(--surface-elevated); }
@@ -431,6 +424,8 @@ button { font: inherit; cursor: pointer; }
 .card-buttons button { flex: 1; padding: 0 12px; white-space:nowrap; line-height:1.25; }
 .primary { background: var(--accent) !important; color: var(--on-accent) !important; border-color: var(--accent) !important; }
 .primary:hover { filter: brightness(.94); }
+.common-card button.copy-share { background:var(--accent-soft); color:var(--accent); border-color:transparent; }
+.common-card button.copy-share:hover { color:var(--card-text); border-color:var(--accent); }
 .editor-dialog {
   width: min(460px, calc(100vw - 32px));
   max-width: none;
@@ -519,6 +514,7 @@ button { font: inherit; cursor: pointer; }
 @media (max-width: 620px) { .common-grid { grid-template-columns: 1fr; } .common-footer { flex-direction: column; } }
 @media (max-width: 360px) { .card-main { gap: 6px; } .app-icon { width: 40px; height: 40px; } .card-actions { gap: 0; } .card-actions button { width: 24px; } }
 @media (prefers-reduced-motion: reduce) { .common-card { transition: none; transform: none !important; } }
+.common-panel .common-tools .action-btn { padding-inline: 14px; }
 .common-view-tools { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .common-result-count { font-size:12px; color:var(--card-text-muted); }
 .common-view-toggle { display:flex; gap:3px; padding:3px; border:1px solid var(--hairline); border-radius:10px; background:var(--surface-soft); }

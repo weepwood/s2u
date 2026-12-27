@@ -48,6 +48,7 @@ test('线上实际构建、三页交互与链接历史回归',async({page,contex
   await expect(copy).toHaveCSS('white-space','nowrap')
   expect(await copy.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true)
   await page.getByRole('tab',{name:/历史记录/}).click()
+  await page.getByRole('button',{name:'筛选',exact:true}).click()
   const order=page.getByRole('combobox',{name:'历史排序'})
   await order.click()
   await page.getByRole('option',{name:'使用频率'}).click()

@@ -1,7 +1,6 @@
 import { ref, nextTick } from 'vue'
 
 export function useWorkspaceNavigation({ url, urlError, copy }) {
-  const commandPaletteOpen = ref(false)
   const helpOpen = ref(false)
   const helpTrigger = ref(null)
   const activePanel = ref('create')
@@ -65,11 +64,6 @@ export function useWorkspaceNavigation({ url, urlError, copy }) {
 
   function handleKeydown(event) {
     if (event.isComposing) return
-    if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'k') {
-      event.preventDefault()
-      if (!document.querySelector('dialog[open]')) commandPaletteOpen.value = true
-      return
-    }
     // 原生 modal dialog 的键盘交互优先于页面快捷键，Esc 由浏览器关闭弹窗。
     if (document.querySelector('dialog[open]')) return
 
@@ -108,5 +102,5 @@ export function useWorkspaceNavigation({ url, urlError, copy }) {
     }
   }
 
-  return { commandPaletteOpen, helpOpen, helpTrigger, activePanel, switchDirection, prepareLeavingPanel, activateEnteringPanel, switchPanel, handleTabNavigation, closeHelp, handleKeydown }
+  return { helpOpen, helpTrigger, activePanel, switchDirection, prepareLeavingPanel, activateEnteringPanel, switchPanel, handleTabNavigation, closeHelp, handleKeydown }
 }

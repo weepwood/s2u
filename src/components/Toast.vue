@@ -9,17 +9,9 @@
       aria-atomic="true"
     >
       <span class="toast-icon" aria-hidden="true">
-        <svg v-if="type === 'success'" viewBox="0 0 24 24" fill="none">
-          <path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <svg v-else-if="type === 'error'" viewBox="0 0 24 24" fill="none">
-          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/>
-          <path d="M12 7.5v5M12 16.5h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-        </svg>
-        <svg v-else viewBox="0 0 24 24" fill="none">
-          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/>
-          <path d="M12 10.5v6M12 7.5h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-        </svg>
+        <CheckIcon v-if="type === 'success'" aria-hidden="true" :stroke-width="1.8" />
+        <CircleAlertIcon v-else-if="type === 'error'" aria-hidden="true" :stroke-width="1.8" />
+        <InfoIcon v-else aria-hidden="true" :stroke-width="1.8" />
       </span>
       <span class="toast-message">{{ message }}</span>
     </div>
@@ -27,6 +19,7 @@
 </template>
 
 <script setup>
+import { Check as CheckIcon, CircleAlert as CircleAlertIcon, Info as InfoIcon } from '@lucide/vue'
 import { ref, watch, onBeforeUnmount } from 'vue'
 
 const props = defineProps({

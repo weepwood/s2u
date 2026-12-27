@@ -1,7 +1,8 @@
 /* 组件间视觉一致性：只保留跨组件规则，不再覆盖主题和外壳布局。 */
 .app-shell .url-input-panel .privacy-badge {
-  background: color-mix(in srgb, var(--success) 9%, var(--card-bg-solid));
-  border-color: color-mix(in srgb, var(--success) 22%, var(--hairline));
+  background: transparent;
+  border: none;
+  padding: 0;
   color: var(--card-text-soft);
   min-height: 33px;
 }
@@ -13,22 +14,58 @@
 .app-shell .url-input-panel .copy-btn:hover:not(:disabled) { box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 21%, transparent); }
 .app-shell .url-input-panel .field-message { margin: 0; min-height: 16px; }
 
-.app-shell .starter-links {
-  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
-  gap: 8px 12px; margin-top: 2px;
+.app-shell .target-details { display:block; margin:0; font-size:12px; color:var(--card-text-soft); line-height:1.5; overflow-wrap:anywhere; }
+.app-shell .url-input-panel .preview-head { row-gap: 10px; }
+.app-shell .url-input-panel .preview-url:hover { background: var(--accent-soft); }
+.app-shell .url-input-panel .preview-url-text { line-height: 1.65; }
+@media (pointer:coarse) {
+  .app-shell .url-input-panel .starter-links .starter-chip { min-width:44px; min-height:44px; }
+  .app-shell .url-input-panel .text-input { font-size:16px; }
 }
-.app-shell .starter-actions { display:flex; align-items:center; flex-wrap:wrap; gap:7px; min-width:0; }
-.app-shell .starter-label { font-size:11px; color:var(--card-text-muted); margin-right:2px; }
-.app-shell .starter-chip.template-trigger { border-color:var(--hairline-strong); color:var(--accent); background:var(--surface-elevated); }
+.app-shell .starter-links {
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: 4px 16px; margin-top: 2px;
+}
+.app-shell .starter-links .starter-chip, .app-shell .quiet-tool {
+  background: transparent; border: 0; border-radius: 9px; padding: 6px 12px; font: inherit;
+  font-size: 12px; font-weight: 500; color: var(--card-text-soft); cursor: pointer;
+  min-height: 34px; white-space: nowrap;
+}
+.app-shell .quiet-tool { min-height: 44px; }
+.app-shell .starter-links .starter-chip:hover, .app-shell .quiet-tool:hover,
+.app-shell .disclosure[aria-expanded=true] { color:var(--accent); }
+.app-shell .disclosure::after {
+  content: ''; display: inline-block; width: 5px; height: 5px; margin: 0 3px 3px 5px;
+  border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+}
+.app-shell .disclosure[aria-expanded=true]::after { transform: rotate(225deg); margin-bottom: 0; }
+.app-shell .starter-links .disclosure { gap: 0; }
+.app-shell .starter-links [aria-controls=recent] { margin-left:auto; }
+.app-shell .url-input-panel .preview-card {
+  background:none; box-shadow:none; border:0; border-radius:0; border-top:1px solid var(--hairline); padding:16px 0 0;
+}
+.app-shell .url-input-panel .preview-url { background:var(--surface-soft); }
+.app-shell .quiet-tool:focus-visible {
+  outline: 2px solid var(--accent); border-radius: 6px;
+}
+@media (max-width: 520px) {
+  .app-shell .url-input-panel .starter-links {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px;
+  }
+  .app-shell .starter-links .starter-actions { display:contents; }
+  .app-shell .starter-links [aria-controls=recent] { margin-left:0; padding-inline:8px; }
+  .app-shell .starter-links .starter-chip { white-space:normal; overflow-wrap:anywhere; }
+}
 .app-shell .starter-chip {
   display: inline-flex; align-items: center; justify-content: center;
   gap: 6px; min-height: 30px; padding: 3px 10px;
   border-radius: 9px; border: 1px solid var(--hairline);
   background: var(--surface-soft); color: var(--card-text-soft);
   font: inherit; font-size: 11px; font-weight: 650; cursor: pointer;
-  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
 }
-.app-shell .starter-symbol { font-size: 12px; font-weight: 800; color: var(--accent); }
+.app-shell :is(.starter-chip, .quiet-tool, .preview-open) {
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease, transform 150ms ease;
+}
 .app-shell .starter-chip:hover,
 .app-shell .starter-chip.selected {
   background: var(--accent-soft); border-color: var(--accent); color: var(--card-text);
@@ -73,14 +110,12 @@
 .app-shell .common-panel .card-actions button:focus-visible,
 .app-shell .history-panel button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.app-shell dialog.command-dialog .command-item:hover,
-.app-shell dialog.command-dialog .command-item.selected { background: var(--accent-soft); }
+.app-shell .starter-actions { display:flex; flex-wrap:wrap; align-items:center; gap:4px; min-width:0; }
+.app-shell .starter-actions .starter-chip[aria-pressed=true] { background:var(--accent-soft); color:var(--accent); }
 .app-shell dialog :is(button, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 @media (max-width: 640px) {
   .app-shell .recent-list { grid-template-columns: 1fr; }
-  .app-shell .starter-label { display:none; }
-  .app-shell .starter-actions { flex:1 1 auto; }
 }
 @media (max-width: 420px) {
   .app-shell .starter-links { gap: 7px; }

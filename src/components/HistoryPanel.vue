@@ -4,37 +4,46 @@
       <div>
         <h2 id="history-list-title">历史记录</h2>
       </div>
-      <span class="total-badge panel-meta">{{ history.length }} 条记录</span>
+      <span v-if="searchQuery || protocol || days" class="panel-meta" aria-live="polite">{{ visibleHistory.length }} / {{ history.length }} 条</span>
     </div>
 
     <div class="panel-toolbar">
       <SearchField class="search-wrap" :model-value="searchQuery" label="搜索历史记录" placeholder="搜索 URL、域名或 Scheme" clear-label="清除搜索" @update:model-value="emit('update:searchQuery',$event)" />
-      <div class="panel-toolbar-actions" aria-label="历史记录导入导出">
+      <div class="panel-toolbar-actions">
+        <button v-if="history.length" type="button" class="quiet-tool disclosure" :aria-expanded="filtersOpen" aria-controls="history-options" @click="filtersOpen = !filtersOpen">筛选{{ protocol || days || order !== 'recent' ? ' · 已应用' : '' }}</button>
+        <button type="button" class="quiet-tool disclosure" :aria-expanded="manageOpen" aria-controls="history-tools" @click="manageOpen = !manageOpen; selecting = false">管理</button>
+      </div>
+    </div>
+    <div v-show="manageOpen" id="history-tools" class="history-bulk">
+      <BaseButton v-if="history.length" :aria-pressed="selecting" @click="selecting = !selecting">{{ selecting ? '退出多选' : '多选' }}</BaseButton>
+      <div v-if="!selecting" class="panel-toolbar-actions" aria-label="历史记录导入导出">
       <button class="action-btn" type="button" @click="$emit('export')">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+        <DownloadIcon aria-hidden="true" :stroke-width="1.8" />
         导出
       </button>
       <button class="action-btn" type="button" @click="triggerImport">
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M12 15V3m0 0 4 4m-4-4L8 7M5 19h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+        <UploadIcon aria-hidden="true" :stroke-width="1.8" />
         导入
       </button>
         <input ref="importInput" type="file" accept=".json,application/json" class="control-visually-hidden" tabindex="-1" aria-label="导入历史记录文件" @change="$emit('importFile', $event)" />
       </div>
     </div>
 
-    <div v-if="history.length" class="history-filters">
+    <div v-if="history.length" v-show="filtersOpen" id="history-options" class="history-filters">
       <div class="history-filter-fields">
         <BaseSelect v-model="protocol" aria-label="按协议筛选" compact :options="[{value:'',label:'全部协议'},...protocols.map(value=>({value,label:value.slice(0,-1)}))]" />
         <BaseSelect v-model="order" aria-label="历史排序" compact :options="[{value:'recent',label:'最近使用'},{value:'count',label:'使用频率'}]" />
       </div>
-      <span aria-live="polite">{{ visibleHistory.length }} / {{ history.length }} 条</span>
+      <BaseSelect v-model="days" compact aria-label="时间范围" :options="[{value:'',label:'全部时间'},{value:'1',label:'24 小时内'},{value:'7',label:'7 天内'},{value:'30',label:'30 天内'}]" />
     </div>
 
-    <EmptyState v-if="visibleHistory.length === 0" class="empty-state" :kind="history.length ? 'search' : 'history'"
+    <div v-if="history.length && selecting" class="history-bulk">
+      <BaseButton :disabled="!selection.length" @click="bulk('save')">收藏所选</BaseButton>
+      <BaseButton :disabled="!selection.length" @click="bulk('delete')">删除所选 ({{ selection.length }})</BaseButton>
+      <span v-if="feedback" role="status">{{ feedback }}</span>
+    </div>
+    <EmptyState
+v-if="visibleHistory.length === 0" class="empty-state" :kind="history.length ? 'search' : 'history'"
       :title="history.length ? '没有找到匹配记录' : '还没有创建过链接'" :description="history.length ? '' : '复制链接后自动保存。'">
       <template v-if="history.length || searchQuery" #actions><BaseButton @click="clearFilters">清除搜索</BaseButton></template>
     </EmptyState>
@@ -47,12 +56,11 @@
           type="button"
           class="history-main"
           :title="item.scheme"
-          @click="$emit('select', item.scheme)"
+          :aria-pressed="selecting ? selection.includes(item.scheme) : undefined"
+          @click="selectItem(item.scheme)"
         >
           <span class="scheme-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none">
-              <path d="M8.5 15.5 15.5 8.5M7 10H5.75A3.75 3.75 0 0 0 2 13.75v2.5A3.75 3.75 0 0 0 5.75 20h2.5A3.75 3.75 0 0 0 12 16.25V15m0-6V7.75A3.75 3.75 0 0 1 15.75 4h2.5A3.75 3.75 0 0 1 22 7.75v2.5A3.75 3.75 0 0 1 18.25 14H17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-            </svg>
+            <Link2Icon aria-hidden="true" :stroke-width="1.8" />
           </span>
           <span class="history-content">
             <strong>{{ item.scheme }}</strong>
@@ -63,17 +71,16 @@
             </span>
           </span>
           <span class="open-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none">
-              <path d="M8 16 16 8M9 8h7v7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
+            <ArrowUpRightIcon aria-hidden="true" :stroke-width="1.8" />
           </span>
         </button>
 
-        <div class="history-actions">
-        <button type="button" class="history-bookmark" :aria-label="isBookmarked(item.scheme) ? '已收藏 ' + item.scheme : '收藏 ' + item.scheme"
+        <div v-if="!selecting" class="history-actions">
+        <button
+type="button" class="history-bookmark" :aria-label="isBookmarked(item.scheme) ? '已收藏 ' + item.scheme : '收藏 ' + item.scheme"
           :title="isBookmarked(item.scheme) ? '已在常用链接中' : '添加到常用链接'"
           :disabled="isBookmarked(item.scheme)" @click="beginBookmark(item.scheme)">
-          <svg viewBox="0 0 24 24" :fill="isBookmarked(item.scheme) ? 'currentColor' : 'none'" aria-hidden="true"><path d="M12 3.5 14.7 9l6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <StarIcon :fill="isBookmarked(item.scheme) ? 'currentColor' : 'none'" aria-hidden="true" :stroke-width="1.8" />
         </button>
         <button
           type="button"
@@ -82,9 +89,7 @@
           :aria-label="`删除 ${item.scheme}`"
           @click="$emit('delete', item.scheme)"
         >
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v5M14 11v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+          <Trash2Icon aria-hidden="true" :stroke-width="1.8" />
         </button>
         </div>
       </article>
@@ -111,6 +116,7 @@
 </template>
 
 <script setup>
+import { ArrowUpRight as ArrowUpRightIcon, Download as DownloadIcon, Link2 as Link2Icon, Star as StarIcon, Trash2 as Trash2Icon, Upload as UploadIcon } from '@lucide/vue'
 import { ref, computed, watch, nextTick } from 'vue'
 import { normalizeTarget } from '../domain/linkCodec.js'
 import { historyProtocol, selectHistoryView, groupHistoryByDay, historyBookmarkName } from '../domain/historyView.js'
@@ -126,13 +132,40 @@ const props=defineProps({
   searchQuery: { type: String, default: '' },
   commonLinks: {type:Array,default:()=>[]},
   saveBookmark: {type:Function,required:true},
+  manageHistory: {type:Function,required:true},
 })
 
 const emit=defineEmits(['update:searchQuery', 'select', 'delete', 'export', 'importFile'])
 const protocol=ref(''),order=ref('recent')
+const filtersOpen = ref(false), manageOpen = ref(false)
+watch(() => props.history.length, count => {
+  if (!count) { selecting.value = false; filtersOpen.value = false; days.value = '' }
+})
 const protocols=computed(()=>[...new Set(props.history.map(historyProtocol))].sort())
 watch(protocols,values=>{if(protocol.value&&!values.includes(protocol.value))protocol.value=''})
-const visibleHistory=computed(()=>selectHistoryView(props.history,{query:props.searchQuery,protocol:protocol.value,order:order.value}))
+const days = ref(''), selecting = ref(false), selection = ref([]), feedback = ref('')
+const visibleHistory = computed(() => {
+  const cutoff = days.value ? Date.now() - Number(days.value) * 86400000 : 0
+  return selectHistoryView(props.history.filter(item => item.recently >= cutoff), {query:props.searchQuery,protocol:protocol.value,order:order.value})
+})
+watch([visibleHistory,selecting], () => { selection.value = []; feedback.value = ''; renderLimit.value = PAGE_SIZE })
+function selectItem(target) {
+  if (!selecting.value) return emit('select',target)
+  const chosen = selection.value
+  selection.value = chosen.includes(target) ? chosen.filter(value => value !== target) : [...chosen,target]
+  feedback.value = ''
+}
+function bulk(action) {
+  const targets = [...selection.value]
+  if (!targets.length) return
+  if (action === 'delete' && !confirm(`删除选中的 ${targets.length} 条历史？`)) return
+  try {
+    const message = props.manageHistory(action, action === 'save'
+      ? targets.map(target => ({ name:historyBookmarkName(target),target })) : targets)
+    selection.value = []
+    nextTick(() => { feedback.value = message })
+  } catch (error) { feedback.value = error.message }
+}
 const PAGE_SIZE=60
 const renderLimit=ref(PAGE_SIZE)
 const renderedHistory=computed(()=>visibleHistory.value.slice(0,renderLimit.value))
@@ -146,7 +179,7 @@ async function showMore(){
   // 新记录在按钮之前插入，将焦点移至下一条，键盘用户不会跳过内容。
   list.value?.$el?.querySelectorAll('.history-main')[previous]?.focus({preventScroll:true})
 }
-function clearFilters(){protocol.value='';emit('update:searchQuery','')}
+function clearFilters(){days.value='';protocol.value='';emit('update:searchQuery','')}
 const bookmarkDialog=ref(null),bookmarkTarget=ref(''),bookmarkName=ref(''),bookmarkError=ref('')
 const targets=computed(()=>new Set(props.commonLinks.map(item=>item.target)))
 // 历史和收藏在存储入口已规范化；外部输入仍在 beginBookmark 重新校验。
@@ -186,6 +219,13 @@ function formatDate(timestamp) {
 </script>
 
 <style scoped>
+.history-bulk { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13px; color:var(--card-text-muted); }
+.history-main[aria-pressed] { grid-column:1/-1; }
+.history-main[aria-pressed] .open-icon { display:none; }
+.history-main[aria-pressed]::after { content:'○'; color:var(--card-text-muted); }
+.history-main[aria-pressed=true]::after { content:'✓'; color:var(--accent); }
+.history-main[aria-pressed=true] { box-shadow:inset 0 0 0 2px var(--accent); border-radius:var(--radius-control); }
+@media(pointer:coarse){.history-bulk button {min-height:44px}}
 .total-badge {
   min-height: 30px;
   padding: 0 10px;
@@ -213,8 +253,8 @@ function formatDate(timestamp) {
   align-items: center;
   gap: 6px;
   border: 1px solid transparent;
-  border-radius: 14px;
-  background: var(--surface-soft);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-soft) 60%, transparent);
   transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
 }
 
@@ -244,9 +284,8 @@ function formatDate(timestamp) {
   height: 36px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--hairline);
   border-radius: 11px;
-  background: var(--surface-elevated);
+  background: var(--accent-soft);
   color: var(--accent);
 }
 

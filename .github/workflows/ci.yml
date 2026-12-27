@@ -97,7 +97,7 @@ jobs:
 
       - name: Browser regression
         if: needs.scope.outputs.scope == 'full'
-        run: npx playwright test e2e/smoke.spec.js e2e/redirect.spec.js
+        run: npx playwright test e2e/smoke.spec.js e2e/redirect.spec.js e2e/efficiency.spec.js
 
       - name: UI interaction and screenshot evidence
         run: npx playwright test e2e/ui-polish.spec.js

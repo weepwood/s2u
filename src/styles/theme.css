@@ -16,9 +16,9 @@
   --card-text-muted: #63738c;
   --hairline: rgba(43, 62, 100, .13);
   --hairline-strong: rgba(43, 62, 100, .24);
-  --accent: #4e68df;
-  --accent-hover: #3d56c8;
-  --accent-soft: rgba(78, 104, 223, .11);
+  --accent: #5146cf;
+  --accent-hover: #4036b9;
+  --accent-soft: rgba(84, 70, 216, .095);
   --on-accent: #ffffff;
   --danger: #d84b55;
   --success: #2f9d69;
@@ -41,19 +41,21 @@
   --shadow-indicator: 0 3px 10px rgba(33, 45, 75, .10);
   --surface-rim: inset 0 1px 0 var(--glass-rim), 0 2px 8px rgba(33,47,80,.035);
   --shadow-popover: 0 24px 65px rgba(13, 26, 54, .24);
-  --ambient-opacity: .19;
-  --ambient-one: #8298ff;
-  --ambient-two: #6ed7bc;
+  --ambient-opacity: .11;
+  --ambient-one: #9e8bff;
+  --ambient-two: #88c7ff;
+  --grid-line: rgba(58, 75, 130, .045);
+  --brand-fill: linear-gradient(135deg, #7667f6, #4240c8);
+  --brand-ink: #fff;
   --page-gradient:
-    radial-gradient(ellipse at 16% 9%, rgba(127, 151, 255, .18), transparent 35%),
-    radial-gradient(ellipse at 84% 80%, rgba(98, 186, 211, .10), transparent 32%),
-    linear-gradient(155deg, #f8faff, var(--page-bg) 62%, #edf2fa);
+    radial-gradient(ellipse at 44% 28%, #e6eaff, transparent 54%),
+    linear-gradient(155deg, #fcfcff, var(--page-bg) 68%, #f9faff);
   --radius-control: 12px;
   --radius-option: 8px;
   --focus-outline: 2px solid var(--accent);
   --shadow-menu: 0 8px 24px rgba(25,40,72,.16);
   --control-height: 54px;
-  --toolbar-actions-width: 210px;
+  --toolbar-actions-width: 176px;
   --control-icon-size: 18px;
   --control-icon-slot: 44px;
   --panel-gap: 20px;
@@ -114,10 +116,10 @@
   --shadow-indicator: 0 3px 12px rgba(0, 0, 0, .22);
   --shadow-popover: 0 24px 65px rgba(0, 0, 0, .40);
   --shadow-menu: 0 8px 24px rgba(0,0,0,.32);
-  --ambient-opacity: .16;
+  --ambient-opacity: .08;
+  --grid-line: rgba(161, 172, 235, .05);
   --page-gradient:
-    radial-gradient(ellipse at 16% 9%, rgba(83, 108, 207, .19), transparent 35%),
-    radial-gradient(ellipse at 84% 80%, rgba(48, 124, 155, .11), transparent 36%),
-    linear-gradient(155deg, #111b2a, var(--page-bg) 70%, #0c121b);
+    radial-gradient(ellipse at 44% 22%, #1a2141, transparent 58%),
+    linear-gradient(155deg, #0d1120, var(--page-bg) 70%, #0a0e18);
   --tab-indicator-bg: var(--surface-elevated);
 }

@@ -28,6 +28,7 @@ async function capture(page,testInfo,width,theme) {
       if(!panel)return false
       return Number(getComputedStyle(panel).opacity)>=.99 && !panel.classList.contains('panel-enter-active') && card.clientHeight+2>=panel.offsetHeight+parseFloat(getComputedStyle(card).paddingTop)+parseFloat(getComputedStyle(card).paddingBottom)
     })).toBe(true)
+    if(id==='history') await page.getByRole('button',{name:'筛选',exact:true}).click()
     if(id==='history'&&theme==='dark'){
       const select=page.getByRole('combobox',{name:'按协议筛选'})
       await expect(select).toHaveJSProperty('tagName','BUTTON')
@@ -120,7 +121,7 @@ test('云同步弹窗下拉、鼠标选择和焦点恢复',async({page},testInfo
   await expect(dialog).toHaveCount(0)
   await expect(trigger).toBeFocused()
 })
-test('触屏窄视口与缩短视口三页、模板弹窗',async({browser,browserName},testInfo)=>{
+test('触屏窄视口与缩短视口三页、云同步弹窗',async({browser,browserName},testInfo)=>{
   const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,...(browserName==='firefox'?{}:{isMobile:true}),colorScheme:'light',reducedMotion:'reduce'})
   try{
     const page=await context.newPage()
@@ -130,15 +131,15 @@ test('触屏窄视口与缩短视口三页、模板弹窗',async({browser,browse
     await capture(page,testInfo,390,'dark')
     await page.setViewportSize({width:320,height:420})
     await page.getByRole('tab',{name:/创建链接/}).click()
-    await page.getByRole('button',{name:'链接模板',exact:true}).click()
-    const dialog=page.getByRole('dialog',{name:'链接模板',exact:true})
+    await page.locator('.cloud-trigger').click()
+    const dialog=page.locator('.cloud-dialog')
     await expect(dialog).toBeVisible()
     const box=await dialog.boundingBox()
     expect(box.x).toBeGreaterThanOrEqual(0);expect(box.y).toBeGreaterThanOrEqual(0)
     expect(box.x+box.width).toBeLessThanOrEqual(321)
     expect(box.y+box.height).toBeLessThanOrEqual(421)
-    await page.screenshot({path:testInfo.outputPath('ui-320-dark-template.png'),animations:'disabled'})
-    await dialog.getByRole('button',{name:'取消',exact:true}).click()
+    await page.screenshot({path:testInfo.outputPath('ui-320-dark-sync.png'),animations:'disabled'})
+    await dialog.getByRole('button',{name:'关闭云端同步'}).click()
     await expect(dialog).toHaveCount(0)
   } finally{await context.close()}
 })

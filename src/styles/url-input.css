@@ -53,15 +53,6 @@
   transition: transform 0.16s ease, background 0.16s ease, opacity 0.16s ease, box-shadow 0.16s ease;
 }
 
-.copy-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  background: var(--accent-hover);
-}
-
-.copy-btn:active:not(:disabled) {
-  transform: translateY(0);
-}
-
 .copy-btn:disabled {
   opacity: 0.42;
   cursor: not-allowed;
@@ -169,7 +160,7 @@
   justify-content: center;
   gap: 5px;
   min-height: 30px;
-  padding: 3px 9px;
+  padding: 6px 12px;
   border: 1px solid transparent;
   border-radius: 8px;
   background: transparent;

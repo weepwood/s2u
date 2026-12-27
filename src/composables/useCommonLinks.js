@@ -81,11 +81,13 @@ export function useCommonLinks(storage = globalThis.localStorage) {
   const storageError = ref('')
   let needsRecovery = false
   let damagedRaw = null
+  let baseline = null
 
   function load() {
     let raw = null
     try {
       raw = storage.getItem(STORAGE_KEY)
+      baseline = raw
       if (raw === null) {
         needsRecovery = false
         damagedRaw = null
@@ -134,7 +136,13 @@ export function useCommonLinks(storage = globalThis.localStorage) {
         const backupKey = CORRUPT_BACKUP_PREFIX + Date.now()
         storage.setItem(backupKey, damagedRaw)
       }
-      storage.setItem(STORAGE_KEY, JSON.stringify({ version: VERSION, items }))
+      const next = JSON.stringify({ version: VERSION, items })
+      if (storage.getItem(STORAGE_KEY) !== baseline) {
+        storageError.value = '其他页面已修改收藏，请刷新后再操作'
+        return false
+      }
+      storage.setItem(STORAGE_KEY, next)
+      baseline = next
       links.value = items
       needsRecovery = false
       damagedRaw = null
@@ -263,6 +271,11 @@ export function useCommonLinks(storage = globalThis.localStorage) {
     return { count: validated.length, added: added.length, duplicates: validated.length - added.length }
   }
 
+  function saveMany(entries) {
+    const items = entries.map((entry,index) => ({...entry,id:`batch-${index}`}))
+    return importJSON({format:EXPORT_FORMAT,version:VERSION,items})
+  }
+
   function importJSON(payload) {
     const summary = inspectImport(payload)
     if (!summary.added) return 0
@@ -315,5 +328,5 @@ export function useCommonLinks(storage = globalThis.localStorage) {
     if (!persist(merged)) throw new Error(storageError.value)
     return true
   }
-  return { links, storageError, load, save, move, reorder, renameTag, pin, remove, restoreDefaults, exportJSON, inspectImport, importJSON, validateSync, syncSnapshot, applySync }
+  return { links, storageError, load, save, saveMany, move, reorder, renameTag, pin, remove, restoreDefaults, exportJSON, inspectImport, importJSON, validateSync, syncSnapshot, applySync }
 }

@@ -1,6 +1,7 @@
 <template>
   <nav ref="nav" class="segmented-tabs ui-segmented" :aria-label="label" @keydown="navigate">
-    <button v-for="item in items" :key="item.id" type="button" :aria-pressed="modelValue === item.id"
+    <button
+v-for="item in items" :key="item.id" type="button" :aria-pressed="modelValue === item.id"
       :tabindex="modelValue === item.id ? 0 : -1" @click="$emit('update:modelValue', item.id)">{{ item.label }}</button>
   </nav>
 </template>

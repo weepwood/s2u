@@ -1,9 +1,9 @@
 <template>
   <div class="ui-empty-state" :class="{'ui-empty-state--compact':compact}" role="status" aria-live="polite">
     <span v-if="!compact" class="ui-empty-icon" aria-hidden="true">
-      <svg v-if="kind==='search'" viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-      <svg v-else-if="kind==='bookmark'" viewBox="0 0 24 24" fill="none"><path d="M6 4h12v16l-6-4-6 4V4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
-      <svg v-else viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="M4 8h16M9 12h6M9 16h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <SearchIcon v-if="kind==='search'" aria-hidden="true" :stroke-width="1.8" />
+      <BookmarkIcon v-else-if="kind==='bookmark'" aria-hidden="true" :stroke-width="1.8" />
+      <HistoryIcon v-else aria-hidden="true" :stroke-width="1.8" />
     </span>
     <strong>{{ title }}</strong>
     <p v-if="description">{{ description }}</p>
@@ -11,6 +11,7 @@
   </div>
 </template>
 <script setup>
+import { Bookmark as BookmarkIcon, History as HistoryIcon, Search as SearchIcon } from '@lucide/vue'
 defineProps({title:{type:String,required:true},description:{type:String,default:''},kind:{type:String,default:'history'},compact:Boolean})
 </script>
 <style scoped>
