@@ -262,8 +262,8 @@ function formatDate(timestamp) {
   align-items: center;
   gap: 6px;
   border: 1px solid transparent;
-  border-radius: 14px;
-  background: var(--surface-soft);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-soft) 60%, transparent);
   transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
 }
 
@@ -293,9 +293,8 @@ function formatDate(timestamp) {
   height: 36px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--hairline);
   border-radius: 11px;
-  background: var(--surface-elevated);
+  background: var(--accent-soft);
   color: var(--accent);
 }
 

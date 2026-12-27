@@ -839,7 +839,7 @@ test('命令面板按标签多关键词和来源筛选，外壳稳定并恢复�
 
 test('二维码分享本地生成，保留特殊字符分享链接，并能关闭弹窗', async ({ page }) => {
   await page.goto('/')
-  await page.getByPlaceholder('weixin://open 或 example.com').fill('obsidian://open?vault=笔记&file=A%20B')
+  await page.getByLabel('网址或 URL Scheme', { exact: true }).fill('obsidian://open?vault=笔记&file=A%20B')
   await page.getByRole('button', { name: '生成分享二维码' }).click()
   const dialog = page.getByRole('dialog', { name: '分享二维码' })
   await expect(dialog).toBeVisible()
@@ -854,7 +854,7 @@ test('二维码分享本地生成，保留特殊字符分享链接，并能关�
 
 test('二维码过长时给出错误提示而不产生空白下载', async ({ page }) => {
   await page.goto('/')
-  await page.getByPlaceholder('weixin://open 或 example.com').fill('https://example.com/?q=' + 'x'.repeat(3500))
+  await page.getByLabel('网址或 URL Scheme', { exact: true }).fill('https://example.com/?q=' + 'x'.repeat(3500))
   await page.getByRole('button', { name: '生成分享二维码' }).click()
   const dialog = page.getByRole('dialog', { name: '分享二维码' })
   await expect(dialog.getByRole('alert')).toContainText('太长')
@@ -863,7 +863,7 @@ test('二维码过长时给出错误提示而不产生空白下载', async ({ pa
 
 test('二维码编码后生成非空黑白图片，并能下载 PNG', async ({ page }) => {
   await page.goto('/')
-  await page.getByPlaceholder('weixin://open 或 example.com').fill('https://example.com/scan-test')
+  await page.getByLabel('网址或 URL Scheme', { exact: true }).fill('https://example.com/scan-test')
   await page.getByRole('button', { name: '生成分享二维码' }).click()
   const modal = page.getByRole('dialog', { name: '分享二维码' })
   const save = modal.getByRole('button', { name: '保存 PNG' })
@@ -900,10 +900,10 @@ test('帮助按钮展示快捷键，Esc 后焦点回到按钮', async ({ page })
 
 test('问号快捷键不会在正在输入目标网址时抢占焦点', async ({ page }) => {
   await page.goto('/')
-  await page.getByPlaceholder('weixin://open 或 example.com').focus()
+  await page.getByLabel('网址或 URL Scheme', { exact: true }).focus()
   await page.keyboard.type('?')
   await expect(page.getByRole('dialog', { name: '键盘快捷键' })).not.toBeVisible()
-  await page.getByPlaceholder('weixin://open 或 example.com').blur()
+  await page.getByLabel('网址或 URL Scheme', { exact: true }).blur()
   await page.locator('.app-shell').focus()
   await page.keyboard.type('?')
   await expect(page.getByRole('dialog', { name: '键盘快捷键' })).toBeVisible()

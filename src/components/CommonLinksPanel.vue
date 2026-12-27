@@ -405,7 +405,8 @@ button { font: inherit; cursor: pointer; }
 .add-button:hover, .card-buttons button:hover { border-color: var(--accent); }
 .visually-hidden-import { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
 .common-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.common-card { position: relative; padding: 17px; border: 1px solid var(--hairline); border-radius: 18px; background: var(--surface-soft); min-width: 0; display: flex; flex-direction: column; gap: 13px; transition: border-color .2s, transform .2s; }
+.common-card { position: relative; padding: 17px; border: 1px solid var(--hairline); border-radius: 15px; background: var(--card-bg-solid); min-width: 0; display: flex; flex-direction: column; gap: 16px; transition: border-color .2s, box-shadow .2s, transform .2s; }
+.common-card:is(:hover, :focus-within) { border-color: var(--hairline-strong); box-shadow: var(--shadow-sm); }
 @media(hover:hover) and (pointer:fine) { .common-card:hover { border-color:var(--hairline-strong); transform:translateY(-1px); } }
 .card-main { display: flex; align-items: center; min-width: 0; gap: 11px; }
 .app-icon { width: 52px; height: 52px; flex-shrink: 0; display: grid; place-items: center; overflow: hidden; border-radius: 13px; background: var(--surface-elevated); }

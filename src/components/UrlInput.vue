@@ -26,7 +26,7 @@
             ref="urlInput"
             v-model="urlValue"
             class="text-input control-field__input"
-            placeholder="weixin://open 或 example.com"
+            placeholder="粘贴网址或 URL Scheme"
             autocomplete="off"
             autocapitalize="off"
             spellcheck="false"
