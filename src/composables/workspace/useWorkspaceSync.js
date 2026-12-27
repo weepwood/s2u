@@ -122,8 +122,10 @@ export function useWorkspaceSync({ workspace, cloud, historyStore, commonStore, 
   }
 
   let syncTrigger = null
-  function openSyncSettings() {
-    syncTrigger = document.activeElement
+  function openSyncSettings(event) {
+    // WebKit 鼠标点击按钮不一定会改变 activeElement，先固定弹窗的返回焦点。
+    syncTrigger = event?.currentTarget || document.activeElement
+    syncTrigger?.focus?.({ preventScroll:true })
     try { workspaceProfiles.value = listWorkspaces() } catch (error) { showToast(error.message || '无法读取工作区列表', 'error') }
     showSettings.value = true
   }

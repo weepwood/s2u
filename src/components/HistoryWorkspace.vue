@@ -26,7 +26,7 @@ v-else
 v-if="!protection.blocked.value"
       :show-settings="showSettings"
       @clear="$emit('clear')"
-      @toggle-settings="$emit('toggleSettings')"
+      @toggle-settings="$emit('toggleSettings', $event)"
     />
   </div>
 </template>
